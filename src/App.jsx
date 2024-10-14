@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 
 import './App.css'
-import Background from './MainPages/Backgound'
+import Background from './Background/Backgound'
+import MainPages from './MainPages/MainPages'
 
 function App() {
 
@@ -10,7 +11,7 @@ function App() {
     <>
     {/* 背景模块 */}
     <Background></Background> 
-     	
+    <MainPages/>
     </>
   )
 }

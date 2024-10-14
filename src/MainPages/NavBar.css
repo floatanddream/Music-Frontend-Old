@@ -1,0 +1,136 @@
+.Pages-Nav
+{
+    display: flex;
+    height: 60px;
+    background-color: #17171a;
+    flex-direction: row;
+    align-items: center;
+}
+#Nav-Bar
+{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+#Bar-Left
+{
+    margin-left: 5vh;
+    display: flex;
+    align-items: center;
+}
+#Bar-Left > #logo
+{
+    display: flex;
+    align-items: center;
+    color: white;
+    margin: 20px;
+    font-size: 25px;
+    width: 200px;
+    font-family: "smiley-sans";
+}
+#Bar-Left > #logo >img  
+{
+    width: 40px;
+    margin-right: 10px;
+    border-radius: 5px;
+}
+#Bar-Left > #search
+{
+    margin: 30vh;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    width: 250px;
+    border-radius: 10px;
+    background-color: #242424;
+    /* 加一个边框 */
+    border: 2px solid #7776763e;
+    transition: 0.2s;
+}
+
+#Bar-Left > #search:hover
+{
+
+    
+    background-color: #3a3a3abd;
+}
+
+#Bar-Left > #search > input
+{
+
+    border: none;
+    height: 80%;
+    border-radius: 10px;
+    outline: none;
+    background: none;
+    color: #ffffff;
+    margin-left: 10px;
+    width: 90%;
+    
+}
+#Bar-Left > #search > input:focus
+{
+    outline: none;
+    border: none;
+    background: none;
+}
+
+#Bar-Right
+{
+    margin-right: 5vh;
+    display: flex;
+    align-items: center;
+}
+
+#Bar-Right >#user-control
+{
+    display: flex;
+    align-items: center;
+    color: white;
+    margin: 20px;
+    font-size: 15px;
+    /* width: 200px; */
+    font-family: "smiley-sans";
+    padding-right: 10vh;
+    cursor: pointer;
+}
+#Bar-Right >#user-control >#user-avatar-container
+{
+    background-color: #ffffff2c;
+    display: flex;
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+    /* border-radius: 50%; */
+    /* 让子元素img元素居中 */
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: 0.2s;
+    z-index: 1;
+}
+
+#Bar-Right >#user-control >#user-avatar-container >img
+{
+    width: 30px;
+    height: 30px;
+    /* margin-right: 10px; */
+    border-radius: 50%;
+}
+#Bar-Right >#user-control >#user-name
+{
+    position:absolute;
+    background-color: #ffffff2c;
+    height: 30px;
+    width: 100px;
+    /* left: 10px; */
+    margin-left: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    border-radius: 20px;
+    z-index: 0;
+}
+
