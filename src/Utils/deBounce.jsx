@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
 
+/**
+ * 
+ * @param {Function} func 需要防抖的函数
+ * @param {Number} delay 延迟时间
+ * @returns {Function } 返回一个新的函数
+ */
 function myDebounce(func, delay) {
   let timer;
 
