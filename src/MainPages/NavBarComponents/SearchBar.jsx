@@ -59,7 +59,7 @@ function SearchAppBar() {
 
     function searchContentChange(e) {
         setSearchContent(e.target.value);
-        console.log(e.target.value);
+        // console.log(e.target.value);
     }
 
   return (

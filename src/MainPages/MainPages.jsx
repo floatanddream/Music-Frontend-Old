@@ -5,11 +5,12 @@ function MainPages() {
     <div id="Container">
     {/* 导航栏 */}
     <NavBar></NavBar>
+
+    
     
     {/* 侧边栏 */}
     <div>1</div>
     
-    <div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div><div>1</div>
     </div>
   );
 }
