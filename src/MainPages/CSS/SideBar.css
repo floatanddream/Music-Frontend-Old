@@ -1,0 +1,85 @@
+/* 子菜单 */
+.sub-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    margin-left: 20px;
+  }
+  
+  .sub-menu li {
+    padding: 5px 0;
+    font-size: 14px;
+    transition: background-color 0.2s;
+  }
+  
+  .sub-menu li:hover {
+    background-color: #555;
+    border-radius: 5px;
+  }
+  
+  /* 歌单展示样式 */
+  .playlist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    margin-left: 20px; /* 缩进显示 */
+  }
+  
+  .playlist-item {
+    display: flex;
+    align-items: center; /* 垂直居中 */
+    /* margin-bottom: 5px; 每个歌单条目间距 */
+  }
+  
+  .playlist-item img {
+    width: 40px; /* 图片宽度 */
+    height: 40px; /* 图片高度 */
+    margin-right: 10px; /* 图片与文字间距 */
+    border-radius: 10px; /* 圆角图片 */
+    object-fit: cover; /* 图片适应框架 */
+  }
+  
+  .playlist-item a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.2; /* 控制文字行高 */
+    word-wrap: break-word; /* 自动换行 */
+    max-height: 60px; /* 高度不超过图片 */
+    overflow: hidden; /* 超出隐藏 */
+    text-overflow: ellipsis; /* 超出显示省略号 */
+    display: flex;
+    align-items: center; /* 垂直居中 */
+  }
+  
+  .playlist-item a:hover {
+    color: #00bcd4; /* 悬停时变色 */
+  }
+  
+  
+  /* 展开/收回箭头 */
+  .arrow {
+    float: right;
+    transition: transform 0.2s;
+  }
+  
+  .arrow.expanded {
+    transform: rotate(180deg);
+  }
+  /* 美化滚动条样式（可选） */
+#SideBar::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  #SideBar::-webkit-scrollbar-thumb {
+    background-color: #444;
+    border-radius: 10px;
+  }
+  
+  #SideBar::-webkit-scrollbar-thumb:hover {
+    background-color: #666;
+  }
+  
+  #SideBar::-webkit-scrollbar-track {
+    background: #17171a;
+  }

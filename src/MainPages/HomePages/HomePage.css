@@ -1,0 +1,54 @@
+.homepage-container {
+    padding: 20px;
+    background-color: #1f1f1f90;
+    height: 80vh;
+    overflow-y: auto;
+    top:0;
+  }
+  
+  .greeting {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+  }
+  
+  .quote {
+    font-style: italic;
+    font-size: 20px;
+    color: #555;
+    margin-top: 20px;
+  }
+  
+  .recommendation-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  
+  .recommendation-item {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    width: 150px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .recommendation-item img {
+    width: 100px;
+    height: 100px;
+    border-radius: 10px;
+  }
+  
+  .recommendation-item div {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #333;
+  }
+  
+  h2 {
+    font-size: 22px;
+    margin-top: 30px;
+    color: #333;
+  }
+  

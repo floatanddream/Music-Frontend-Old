@@ -4,14 +4,13 @@ import { motion } from "framer-motion";
 import { useAlert } from "../../WebMisc/AlertProvider";
 import { Settings } from "../../WebMisc/Setting";
 
-const UserInfoModal = ({ user: propUser, isOpen, onClose }) => {
+const UserInfoModal = ({ user: propUser, isOpen, onClose ,userId}) => {
     const { showAlert } = useAlert();
 
     const [user, setUser] = useState(propUser); // 初始化为传入的用户数据
     const [loading, setLoading] = useState(false); // 加载状态
 
-    // 从 URL 查询参数获取 userId，或者默认加载 199 用户
-    const userId = new URLSearchParams(location.search).get("id") || 199;
+   
 
     // 封装获取用户数据的函数
     const fetchUserData = async (id) => {

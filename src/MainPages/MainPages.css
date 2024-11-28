@@ -1,5 +1,100 @@
-#Container
-{
-  margin: 0;
+/* 主容器样式 */
+#Container {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--vh, 1vh) * 100); /* 动态 vh 单位 */
+}
+
+/* 主内容区域 */
+#MainContent {
+  display: flex;
+  flex: 1;
+}
+
+/* 侧边栏样式 */
+#SideBar {
+  overflow-y: auto; /* 启用垂直滚动 */
+  max-height: 84vh; /* 限制高度为视口高度 */
+  width: 30vh;
+  background-color: #17171a;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+#SideBar ul {
+  list-style: none;
   padding: 0;
+  margin: 0;
+}
+
+#SideBar ul li {
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s ease-in-out;
+  outline: none;
+  user-select: none;
+}
+
+#SideBar ul li:hover {
+  background-color: #444;
+  border-radius: 5px;
+}
+
+#SideBar ul li:focus,
+#SideBar ul li:active {
+  background-color: #555;
+  border-radius: 5px;
+}
+
+/* 主体内容区域 */
+#Content {
+  flex: 1;
+  padding: 20px;
+  background-color: rgba(63, 63, 63, 0.4); /* 半透明背景 */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(8px); /* 背景模糊效果 */
+  overflow-y: auto; /* 确保竖向滚动 */
+  scrollbar-width: thin;
+  height: 84vh;
+}
+
+#Content::-webkit-scrollbar {
+  width: 8px;
+}
+
+#Content::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+#Content::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+/* 基础样式，适用于所有 <Link> */
+a {
+  text-decoration: none; /* 去掉下划线 */
+  color: inherit; /* 继承父元素的文字颜色 */
+  outline: none; /* 去掉点击时的边框轮廓 */
+  transition: color 0.2s ease-in-out; /* 平滑过渡颜色（可选） */
+}
+
+/* 去掉访问后默认样式 */
+a:visited {
+  color: inherit; /* 继承颜色 */
+}
+
+/* 鼠标悬停效果（根据需求修改） */
+a:hover {
+  text-decoration: underline; /* 可选：添加下划线 */
+  color: #555; /* 悬停时颜色 */
+}
+
+/* 焦点时样式（键盘导航时） */
+a:focus {
+  outline: none; /* 禁用焦点轮廓 */
 }
