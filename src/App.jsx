@@ -8,6 +8,7 @@ import { AlertProvider } from './WebMisc/AlertProvider'
 import { UserProvider } from './WebMisc/UserProvider'
 import UserInfoModal from './MainPages/UserCenter/UserInfoModal';
 import HomePage from './MainPages/HomePages/HomePage';
+import { PlayerProvider } from './WebMisc/PlayerProvider';
 
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
@@ -23,6 +24,7 @@ function App() {
   const [isOpenUserInfoModal, setIsOpenUserInfoModal] = useState(true)
   return (
     <>
+    <PlayerProvider>
       <AlertProvider>
         <UserProvider>
 
@@ -40,12 +42,13 @@ function App() {
           </Router>
 
 
-          <UserInfoModal isOpen={isOpenUserInfoModal} onClose={() => { setIsOpenUserInfoModal(false) }} userId={209} />
+          {/* <UserInfoModal isOpen={isOpenUserInfoModal} onClose={() => { setIsOpenUserInfoModal(false) }} userId={209} /> */}
 
 
 
         </UserProvider>
       </AlertProvider>
+      </PlayerProvider>
       {/* 背景模块 */}
 
     </>

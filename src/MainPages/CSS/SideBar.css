@@ -83,3 +83,21 @@
   #SideBar::-webkit-scrollbar-track {
     background: #17171a;
   }
+
+  /* 自定义滚动条 */
+.MuiDrawer-paper::-webkit-scrollbar {
+  width: 5px; /* 滚动条宽度 */
+}
+
+.MuiDrawer-paper::-webkit-scrollbar-thumb {
+  background-color: #555; /* 滚动条颜色 */
+  border-radius: 4px; /* 滚动条圆角 */
+}
+
+.MuiDrawer-paper::-webkit-scrollbar-thumb:hover {
+  background-color: #888; /* 滚动条悬停颜色 */
+}
+
+.MuiDrawer-paper::-webkit-scrollbar-track {
+  background-color: #17171a; /* 滚动条轨道背景色 */
+}

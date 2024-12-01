@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import "./HomePage.css"
+import { usePlayer } from '../../WebMisc/PlayerProvider';
+import { Button } from '@mui/material';
 // 格言列表
 const quotes = [
   "生活不是等待暴风雨过去，而是要学会在雨中跳舞。",
@@ -48,13 +50,36 @@ const getGreeting = () => {
   return "晚上好";
 };
 
+
+const AddToPlaylistButton = ({ songId }) => {
+  const { addToPlaylist } = usePlayer();
+
+  const handleAddToPlaylist = () => {
+      addToPlaylist(songId);
+      alert(`已将歌曲 ${songId} 添加到播放列表`);
+  };
+
+  return (
+      <Button
+          variant="contained"
+          color="primary"
+          onClick={handleAddToPlaylist}
+      >
+          添加到播放列表
+      </Button>
+  );
+};
+
+
+
 function HomePage() {
+  const {addToPlaylist} = usePlayer();
   const [songs, setSongs] = useState([]);
   const [playlists, setPlaylists] = useState([]);
   const [likedSongs, setLikedSongs] = useState([]);
   const [likedPlaylists, setLikedPlaylists] = useState([]);
   const [quote, setQuote] = useState("");
-
+  // addToPlaylist(55);
   useEffect(() => {
     // 模拟获取数据
     setSongs(fetchRecommendedSongs());
@@ -68,6 +93,7 @@ function HomePage() {
     <>
       {/* 打招呼模块 */}
       <section className="greeting">
+      <AddToPlaylistButton songId={17879} />
         <h1>{`${getGreeting()}！用户名`}</h1>
       </section>
 
@@ -128,6 +154,7 @@ function HomePage() {
             </div>
           ))}
         </div>
+
       </section>
     </>
   );
