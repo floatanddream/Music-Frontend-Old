@@ -84,12 +84,16 @@ export const PlayerProvider = ({ children }) => {
       const nextMode = (() => {
         switch (prevState.playMode) {
           case 'order':
+            showAlert('info', '切换为随机播放');
             return 'shuffle';
           case 'shuffle':
+            showAlert('info', '切换为列表循环播放');
             return 'repeat';
           case 'repeat':
+            showAlert('info', '切换为单曲循环播放');
             return 'repeatOne';
           default:
+            showAlert('info', '切换为顺序播放');
             return 'order';
         }
       })();
