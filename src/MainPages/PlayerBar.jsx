@@ -17,7 +17,11 @@ import {
     Favorite,
     VolumeUp,
     PlaylistPlay,
-    VolumeDown
+    VolumeDown,
+    Shuffle, 
+    Repeat, 
+    RepeatOne,
+    List
 } from "@mui/icons-material";
 import { usePlayer } from "../WebMisc/PlayerProvider";
 
@@ -26,13 +30,16 @@ export default function PlayerBar() {
 
 
     const {
-        state: { songName, artistName, coverUrl, isPlaying, progress, playlist,volume },
+        state: { songName, artistName, coverUrl, isPlaying, progress, playlist,volume,isFirstPlay,playMode },
         play,
         pause,
         next,
         previous,
         setProgress,
-        setVolume
+        setVolume,
+        resume,
+        setFirstPlay,
+        togglePlayMode,
     } = usePlayer();
 
     const handleVolumeChange = (event, newValue) => {
@@ -43,9 +50,19 @@ export default function PlayerBar() {
         if (isPlaying) {
             pause();
         } else if (playlist.length > 0) {
-            play(playlist[0]); // 播放列表中第一首歌
-        }
-    };
+            
+                console.log("恢复播放");
+                if(isFirstPlay)
+                {
+                    play(playlist[0]); // 播放第一首歌
+                    setFirstPlay(false);
+                }
+                
+                    resume(); // 恢复播放
+
+         
+        
+    }};
 
     const handleProgressChange = (event, newValue) => {
         setProgress(newValue / 100); // 将进度条值（0-100）转换为播放进度（0-1）
@@ -58,9 +75,12 @@ export default function PlayerBar() {
             sx={{
                 top: "auto",
                 bottom: 0,
-                backgroundColor: "#1E1E1E",
+                backgroundColor: "rgb(9 9 9 / 73%)",
                 padding: "10px 20px",
                 zIndex: 1200,
+                backdropFilter: "blur(10px)",
+                border: "2px solid rgba(0,0,0)",
+                boxSizing: "border-box",
             }}
         >
             <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
@@ -109,6 +129,7 @@ export default function PlayerBar() {
                         </IconButton>
                     </Box>
                     <Slider
+                        
                         value={progress*100}
                         onChange={handleProgressChange}
                         sx={{
@@ -138,7 +159,7 @@ export default function PlayerBar() {
                 </Box>
 
                 {/* 右侧: 喜欢按钮、音量、播放列表 */}
-                <Box display="flex" alignItems="center" gap={2}>
+                <Box display="flex" alignItems="center" gap={3}>
                     <IconButton>
                         <FavoriteBorder sx={{ color: "white" }} />
                     </IconButton>
@@ -156,8 +177,15 @@ export default function PlayerBar() {
                         <VolumeUp sx={{ color: "white" }} />
                     </Box>
                     <IconButton>
-                        <PlaylistPlay sx={{ color: "white" }} />
+                        <List sx={{ color: "white" }} />
                     </IconButton>
+                     {/* 播放模式按钮 */}
+      <IconButton onClick={togglePlayMode}>
+        {playMode === "order" && <PlaylistPlay sx={{ color: "white" }} />} {/* 顺序播放 */}
+        {playMode === "shuffle" && <Shuffle sx={{ color: "white" }} />} {/* 随机播放 */}
+        {playMode === "repeat" && <Repeat sx={{ color: "white" }} />} {/* 循环播放 */}
+        {playMode === "repeatOne" && <RepeatOne sx={{ color: "white" }} />} {/* 单曲循环 */}
+      </IconButton>
                 </Box>
             </Toolbar>
         </AppBar>

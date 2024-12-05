@@ -93,7 +93,7 @@ function HomePage() {
     <>
       {/* 打招呼模块 */}
       <section className="greeting">
-      <AddToPlaylistButton songId={17879} />
+      <AddToPlaylistButton songId={185352} />
         <h1>{`${getGreeting()}！用户名`}</h1>
       </section>
 

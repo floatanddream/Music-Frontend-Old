@@ -4,11 +4,12 @@ import { motion } from "framer-motion";
 import { useUser } from "../../WebMisc/UserProvider";
 import { useAlert } from "../../WebMisc/AlertProvider";
 import { Settings } from "../../WebMisc/Setting";
-
+import { PlayCircle } from "@mui/icons-material";
+import { usePlayer } from "../../WebMisc/PlayerProvider";
 const UserCenter = ({ user, isOpen, onClose }) => {
     const { showAlert } = useAlert();
     const { logout, isLoggedIn } = useUser();
-
+    const {addToPlaylist} = usePlayer();
     if (!isOpen) return null;
 
     return (
@@ -74,11 +75,18 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                                 bottom: -30,
                                 left: "50%",
                                 transform: "translateX(-50%)",
+                                boxSizing: "border-box", // 使边框不影响元素的实际尺寸
+                                borderRadius: "50%", // 确保头像是圆形
+                                transition: "transform 0.3s ease, box-shadow 0.3s ease", // 平滑过渡效果
+                                "&:hover": {
+                                    boxShadow: "0 8px 15px rgba(0, 0, 0, 0.4)", // 景深效果
+                                    transform: "translateX(-50%) scale(1.2)",
+                                },
                             }}
                         />
                     </Box>
                     {/* 用户基本信息 */}
-                    <Typography variant="h6" sx={{padding:"10px"}}>{user.userInfo.username || "未知用户"}</Typography>
+                    <Typography variant="h6" sx={{ padding: "10px" }}>{user.userInfo.username || "未知用户"}</Typography>
                     <Typography variant="body2" color="textSecondary">
                         邮箱：{user.userInfo.email || "未绑定"}
                     </Typography>
@@ -135,6 +143,7 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                             display: "flex",
                             overflowX: "auto", // 横向滚动条
                             gap: 2,
+                            overflow: "visible"
                         }}
                     >
                         {user.likedSongs && user.likedSongs.length > 0 ? (
@@ -145,38 +154,105 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                                         minWidth: 120,
                                         textAlign: "center",
                                         maxWidth: 120,
+
+
                                     }}
                                 >
-                                    <Avatar
-                                        // src={song.coverUrl}
-                                        src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${song.picFilename}`}
-                                        alt={song.title}
+                                    {/* 包裹头像和覆盖层 */}
+                                    {/* 包裹头像和覆盖层 */}
+                                    <Box
                                         sx={{
+                                            position: "relative", // 父容器设置相对定位
                                             width: 80,
                                             height: 80,
                                             margin: "0 auto",
-                                        }}
-                                    />
-                                    <Typography variant="body2" sx={{
-                                        mt: 1,
-                                        whiteSpace: "nowrap", // 禁止换行
-                                        overflow: "hidden",   // 隐藏超出部分
-                                        textOverflow: "ellipsis", // 超出显示省略号
-                                        width: "100%",               // 限制最大宽度为 100px
 
-                                    }}>
+                                            cursor: "pointer",
+                                            "&:hover .play-overlay": {
+                                                opacity: 1, // 鼠标悬浮时显示覆盖层
+                                            },
+                                        }}
+                                    >
+                                        {/* 图片头像 */}
+                                        <Avatar
+                                        
+                                            src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${song.picFilename}`}
+                                            alt={song.title}
+                                            sx={{
+                                                width: "100%",
+                                                height: "100%",
+                                                border: "3px solid rgba(255, 255, 255, 0.5)", // 半透明边框
+                                                boxSizing: "border-box", // 使边框不影响元素的实际尺寸
+                                                borderRadius: "50%", // 确保头像是圆形
+                                                transition: "transform 0.3s ease, box-shadow 0.3s ease", // 平滑过渡效果
+                                                "&:hover": {
+                                                    transform: "scale(1.2)", // 放大效果
+                                                    boxShadow: "0 8px 15px rgba(0, 0, 0, 0.4)", // 景深效果
+                                                },
+                                                // zIndex: 10, // 提高放大效果的层级
+
+                                            }}
+                                        />
+                                        {/* 播放按钮覆盖层 */}
+                                        <Box
+                                            className="play-overlay"
+                                            sx={{
+                                                zIndex: 1, // 保证蒙层低于放大效果
+
+                                                position: "absolute", // 相对于父元素定位
+                                                top: 0,
+                                                left: 0,
+                                                width: "100%", // 确保覆盖整个父容器
+                                                height: "100%",
+                                                borderRadius: "50%", // 保持圆形
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                backgroundColor: "rgba(0, 0, 0, 0.5)", // 半透明黑色背景
+                                                opacity: 0, // 默认隐藏
+                                                transition: "opacity 0.3s ease",
+                                            }}
+                                        >
+                                            <PlayCircle
+                                                sx={{
+                                                    fontSize: 40,
+                                                    color: "white", // 播放按钮颜色
+                                                }}
+                                                onClick={()=>{
+                                                    addToPlaylist(song.songId)
+                                                    showAlert("success",`已添加到播放列表`);
+                                                }}
+                                            />
+                                        </Box>
+                                    </Box>
+
+
+                                    {/* 歌曲标题 */}
+                                    <Typography
+                                        variant="body2"
+                                        sx={{
+                                            mt: 1,
+                                            whiteSpace: "nowrap", // 禁止换行
+                                            overflow: "hidden", // 隐藏超出部分
+                                            textOverflow: "ellipsis", // 超出显示省略号
+                                            width: "100%", // 限制最大宽度
+                                        }}
+                                    >
                                         {song.title}
                                     </Typography>
-                                    <Typography variant="inherit" color="textSecondary" sx={{
-                                        // position:"relative",
-                                        fontSize: "12px",
-                                        mt: 1,
-                                        whiteSpace: "nowrap", // 禁止换行
-                                        overflow: "hidden",   // 隐藏超出部分
-                                        textOverflow: "ellipsis", // 超出显示省略号
-                                        width: "100%",               // 限制最大宽度为 100px
-
-                                    }}>
+                                    {/* 歌手 */}
+                                    <Typography
+                                        variant="inherit"
+                                        color="textSecondary"
+                                        sx={{
+                                            fontSize: "12px",
+                                            mt: 1,
+                                            whiteSpace: "nowrap",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            width: "100%",
+                                        }}
+                                    >
                                         {song.artist}
                                     </Typography>
                                 </Box>
@@ -185,6 +261,7 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                             <Typography variant="body2" color="textSecondary">暂无喜欢的歌曲</Typography>
                         )}
                     </Box>
+
                     <Divider sx={{ my: 2 }} />
 
                     {/* 创建的歌单 */}

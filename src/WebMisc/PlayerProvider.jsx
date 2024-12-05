@@ -1,131 +1,188 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Settings } from './Setting';
+import { useAlert } from './AlertProvider';
+import axios from 'axios';
 
-// 播放器状态接口
 const PlayerContext = createContext();
 
 // 数据请求函数
-const fetchSongDetails = async (songId) => {
-  const songResponse = await fetch(`http://${Settings.Server_Host}:7777/api/songs/${songId}`);
-  const songData = await songResponse.json();
-  const urlResponse = await fetch(`http://${Settings.Server_Host}:7777/api/songs/urlTest/${songId}`);
-  const urlData = await urlResponse.json();
+const fetchSongDetails = async (songId, showAlert) => {
+  try {
+    const songResponse = await axios.get(`http://${Settings.Server_Host}:7777/api/songs/${songId}`);
+    const urlResponse = await axios.get(`http://${Settings.Server_Host}:7777/api/songs/urlTest/${songId}`);
 
-  return {
-    songName: songData.data.title,
-    artistName: songData.data.artist,
-    coverUrl: `http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${songData.data.picFilename}`,
-    songUrl: urlData.data.songUrl || '',
-    duration: songData.data.duration,
-  };
+    if (!songResponse || songResponse.status !== 200) throw new Error(`歌曲信息请求失败: ${songResponse.status}`);
+    if (!urlResponse || urlResponse.status !== 200) throw new Error(`歌曲 URL 请求失败: ${urlResponse.status}`);
+
+
+    const songData = songResponse.data.data[0]; // 获取歌曲信息数组的第一个元素
+    console.log(songData);
+    return {
+      songName: songData.title,  // 歌曲标题
+      artistName: songData.artist,  // 歌手名称
+      coverUrl: songData.picFilename ? `http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${songData.picFilename}` : '',  // 歌曲封面URL，若无则为空
+      songUrl: urlResponse.data.data.songUrl || '',  // 歌曲链接，若无则为空
+      duration: songData.duration,  // 歌曲时长
+    };
+  } catch (e) {
+    showAlert('error', `获取歌曲失败! ${e.message}`);
+    return null;
+  }
 };
 
 // 播放器的 Provider
 export const PlayerProvider = ({ children }) => {
-    const [state, setState] = useState({
-        currentSongId: null,
-        songUrl: null,
-        songName: null,
-        artistName: null,
-        coverUrl: null,
-        progress: 0,
-        playlist: [],
-        isPlaying: false,
-        volume: 1, // 新增：音量状态
-      });
+  const { showAlert } = useAlert();
 
-  const audioRef = useRef(null); // 音频引用
+  const [state, setState] = useState({
+    currentSongId: null,
+    songUrl: null,
+    songName: null,
+    artistName: null,
+    coverUrl: null,
+    progress: 0,
+    playlist: [],
+    originalPlaylist: [], // 原始播放列表
+    isPlaying: false,
+    isFirstPlay: true,
+    volume: 0.3,
+    playMode: 'order', // 播放模式
+  });
 
+  const audioRef = useRef(null);
+
+  // 插入到下一首
+  const insertNext = (songId) => {
+    setState((prevState) => {
+      const currentIndex = prevState.playlist.indexOf(prevState.currentSongId);
+      if (currentIndex === -1) {
+        // 如果当前没有正在播放的歌曲，则直接将歌曲添加到播放列表末尾
+        return {
+          ...prevState,
+          playlist: [...prevState.playlist, songId],
+        };
+      }
+
+      // 在当前歌曲后插入新歌曲
+      const newPlaylist = [...prevState.playlist];
+      newPlaylist.splice(currentIndex + 1, 0, songId);
+
+      return {
+        ...prevState,
+        playlist: newPlaylist,
+      };
+    });
+  };
+
+
+
+
+
+  // 切换播放模式
+  const togglePlayMode = () => {
+    setState((prevState) => {
+      const nextMode = (() => {
+        switch (prevState.playMode) {
+          case 'order':
+            return 'shuffle';
+          case 'shuffle':
+            return 'repeat';
+          case 'repeat':
+            return 'repeatOne';
+          default:
+            return 'order';
+        }
+      })();
+
+      if (nextMode === 'shuffle') {
+        // 保存原始播放列表并随机化当前播放列表
+        const shuffled = [...prevState.playlist].sort(() => Math.random() - 0.5);
+        return { ...prevState, playMode: nextMode, originalPlaylist: prevState.playlist, playlist: shuffled };
+      } else if (prevState.playMode === 'shuffle') {
+        // 恢复到原始播放列表
+        return { ...prevState, playMode: nextMode, playlist: prevState.originalPlaylist, originalPlaylist: [] };
+      } else {
+        return { ...prevState, playMode: nextMode };
+      }
+    });
+  };
 
   // 设置音量
-const setVolume = (volume) => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume;
-    }
+  const setVolume = (volume) => {
+    if (audioRef.current) audioRef.current.volume = volume;
     setState((prevState) => ({ ...prevState, volume }));
   };
 
-  // 播放当前歌曲
-  const play = async (songId) => {
-    const songDetails = await fetchSongDetails(songId);
-    setState((prevState) => ({
-      ...prevState,
-      currentSongId: songId,
-      songUrl: songDetails.songUrl,
-      songName: songDetails.songName,
-      artistName: songDetails.artistName,
-      coverUrl: songDetails.coverUrl,
-      isPlaying: true,
-    }));
+  const setFirstPlay = (isFirstPlay) => setState((prevState) => ({ ...prevState, isFirstPlay }));
 
-    // 设置音频源并播放
-    if (audioRef.current) {
-      audioRef.current.src = songDetails.songUrl;
+  const resume = () => {
+    if (audioRef.current && audioRef.current.paused) {
       audioRef.current.play();
+      setState((prevState) => ({ ...prevState, isPlaying: true }));
     }
   };
 
-  // 暂停当前歌曲
-  const pause = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
+  const play = async (songId) => {
+    if (state.currentSongId === songId && audioRef.current && audioRef.current.paused) {
+      audioRef.current.play();
+      setState((prevState) => ({ ...prevState, isPlaying: true }));
+      return;
     }
+
+    try {
+      const songDetails = await fetchSongDetails(songId, showAlert);
+      if (!songDetails) return;
+
+      setState((prevState) => ({
+        ...prevState,
+        currentSongId: songId,
+        songUrl: songDetails.songUrl,
+        songName: songDetails.songName,
+        artistName: songDetails.artistName,
+        coverUrl: songDetails.coverUrl,
+        isPlaying: true,
+      }));
+
+      if (audioRef.current) {
+        audioRef.current.src = songDetails.songUrl;
+        audioRef.current.play();
+      }
+    } catch (e) {
+      showAlert('error', `播放失败! ${e.message}`);
+    }
+  };
+
+  const pause = () => {
+    if (audioRef.current) audioRef.current.pause();
     setState((prevState) => ({ ...prevState, isPlaying: false }));
   };
 
-  // 下一首
   const next = () => {
     const currentIndex = state.playlist.indexOf(state.currentSongId);
     const nextSongId = state.playlist[currentIndex + 1];
-    if (nextSongId) {
-      play(nextSongId);
-    }
+    if (nextSongId) play(nextSongId);
   };
 
-  // 上一首
   const previous = () => {
     const currentIndex = state.playlist.indexOf(state.currentSongId);
     const prevSongId = state.playlist[currentIndex - 1];
-    if (prevSongId) {
-      play(prevSongId);
-    }
+    if (prevSongId) play(prevSongId);
   };
 
-  // 设置播放进度
   const setProgress = (progress) => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = progress * audioRef.current.duration;
-    }
+    if (audioRef.current) audioRef.current.currentTime = progress * audioRef.current.duration;
     setState((prevState) => ({ ...prevState, progress }));
   };
 
-  // 添加歌曲到播放列表
-  const addToPlaylist = (songId) => {
-    setState((prevState) => ({
-      ...prevState,
-      playlist: [...prevState.playlist, songId],
-    }));
-  };
+  const addToPlaylist = (songId) => setState((prevState) => ({ ...prevState, playlist: [...prevState.playlist, songId] }));
 
-  // 从播放列表中删除歌曲
-  const removeFromPlaylist = (songId) => {
-    setState((prevState) => ({
-      ...prevState,
-      playlist: prevState.playlist.filter((id) => id !== songId),
-    }));
-  };
+  const removeFromPlaylist = (songId) =>
+    setState((prevState) => ({ ...prevState, playlist: prevState.playlist.filter((id) => id !== songId) }));
 
-  // 清空播放列表
-  const clearPlaylist = () => {
-    setState((prevState) => ({ ...prevState, playlist: [] }));
-  };
+  const clearPlaylist = () => setState((prevState) => ({ ...prevState, playlist: [] }));
 
-  // 设置播放列表
-  const setPlaylist = (playlist) => {
-    setState((prevState) => ({ ...prevState, playlist }));
-  };
+  const setPlaylist = (playlist) => setState((prevState) => ({ ...prevState, playlist }));
 
-  // 音频时间更新事件
   const handleTimeUpdate = () => {
     if (audioRef.current) {
       const progress = audioRef.current.currentTime / audioRef.current.duration;
@@ -133,44 +190,43 @@ const setVolume = (volume) => {
     }
   };
 
-  // 音频播放结束事件
   const handleEnded = () => {
-    next(); // 自动播放下一首
+    if (state.playMode === 'repeatOne') {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+    } else {
+      next();
+    }
   };
 
   return (
     <PlayerContext.Provider
-  value={{
-    state,
-    play,
-    pause,
-    next,
-    previous,
-    setProgress,
-    addToPlaylist,
-    removeFromPlaylist,
-    clearPlaylist,
-    setPlaylist,
-    setVolume, // 新增方法
-  }}
->
+      value={{
+        state,
+        play,
+        pause,
+        next,
+        previous,
+        setProgress,
+        addToPlaylist,
+        removeFromPlaylist,
+        clearPlaylist,
+        setPlaylist,
+        setVolume,
+        resume,
+        setFirstPlay,
+        togglePlayMode,
+        insertNext,
+      }}
+    >
       {children}
-      {/* 隐藏的音频元素 */}
-      <audio
-        ref={audioRef}
-        onTimeUpdate={handleTimeUpdate}
-        onEnded={handleEnded}
-        style={{ display: 'none' }}
-      />
+      <audio ref={audioRef} onTimeUpdate={handleTimeUpdate} onEnded={handleEnded} style={{ display: 'none' }} />
     </PlayerContext.Provider>
   );
 };
 
-// 使用播放器的自定义 Hook
 export const usePlayer = () => {
   const context = useContext(PlayerContext);
-  if (!context) {
-    throw new Error('usePlayer must be used within a PlayerProvider');
-  }
+  if (!context) throw new Error('usePlayer must be used within a PlayerProvider');
   return context;
 };

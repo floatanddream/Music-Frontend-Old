@@ -24,31 +24,33 @@ function App() {
   const [isOpenUserInfoModal, setIsOpenUserInfoModal] = useState(true)
   return (
     <>
-    <PlayerProvider>
+
       <AlertProvider>
-        <UserProvider>
+        <PlayerProvider>
+          <UserProvider>
 
-          <Background></Background>
-          <Router>
-            <Routes>
-              {/* MainPages 作为外壳组件 */}
-              <Route path="/" element={<MainPages />}>
-                {/* 子路由 */}
-                <Route index element={<HomePage />} /> 
-                 <Route path="popular" element={<PopularPage />} />
-                <Route path="my-music" element={<MyMusicPage />} /> 
-              </Route>
-            </Routes>
-          </Router>
-
-
-          {/* <UserInfoModal isOpen={isOpenUserInfoModal} onClose={() => { setIsOpenUserInfoModal(false) }} userId={209} /> */}
+            <Background></Background>
+            <Router>
+              <Routes>
+                {/* MainPages 作为外壳组件 */}
+                <Route path="/" element={<MainPages />}>
+                  {/* 子路由 */}
+                  <Route index element={<HomePage />} />
+                  <Route path="popular" element={<PopularPage />} />
+                  <Route path="my-music" element={<MyMusicPage />} />
+                </Route>
+              </Routes>
+            </Router>
 
 
+            {/* <UserInfoModal isOpen={isOpenUserInfoModal} onClose={() => { setIsOpenUserInfoModal(false) }} userId={209} /> */}
 
-        </UserProvider>
+
+
+          </UserProvider>
+        </PlayerProvider>
       </AlertProvider>
-      </PlayerProvider>
+
       {/* 背景模块 */}
 
     </>

@@ -2,14 +2,22 @@ import { BackgroundRender, PixiRenderer } from "@applemusic-like-lyrics/react";
 import { useState,useEffect } from "react";
 import { useUser } from "../WebMisc/UserProvider";
 import { Settings } from "../WebMisc/Setting";
+import { usePlayer } from "../WebMisc/PlayerProvider";
 function Background() {
+    const {state:{
+        coverUrl,
+        isPlaying
+    }} =usePlayer();
     const [albumUrl, setAlbumUrl] = useState("");
     const {user}=useUser();
     useEffect(() => {
-        if(user){
+        if(user && !isPlaying){
             setAlbumUrl(`http://${Settings.Server_Host}:9000/userpicture/User-Pic-x1024/${user.userInfo.profilePicUrl}`);
         }
-    },[user])
+        else{
+            setAlbumUrl(coverUrl);
+        }
+    },[user,isPlaying,coverUrl])
    
     return (
         <>
