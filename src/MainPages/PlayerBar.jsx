@@ -8,8 +8,8 @@ import {
     Typography,
     Avatar,
 
-    
-    
+
+
 } from "@mui/material";
 import {
     PlayArrow,
@@ -21,8 +21,8 @@ import {
     VolumeUp,
     PlaylistPlay,
     VolumeDown,
-    Shuffle, 
-    Repeat, 
+    Shuffle,
+    Repeat,
     RepeatOne,
     List as ListIcon,
 } from "@mui/icons-material";
@@ -36,14 +36,24 @@ import PlaylistDrawer from "./PlaylistDrawer";
 
 export default function PlayerBar() {
     const [isDrawerOpen, setDrawerOpen] = useState(false);
+    const [isAnimating, setAnimating] = useState(false);
 
-  const toggleDrawer = () => {
-    setDrawerOpen(!isDrawerOpen);
-  };
+    const toggleDrawer = (open) => {
+        if (!open) {
+            // 开启动画时的延迟
+            setAnimating(true); // 标记动画进行中
+            setTimeout(() => {
+                setDrawerOpen(false); // 关闭抽屉状态
+                setAnimating(false); // 动画结束后清除标记
+            }, 300); // 延迟与退出动画时长匹配
+        } else {
+            setDrawerOpen(true); // 打开抽屉
+        }
+    };
 
 
     const {
-        state: { songName, artistName, coverUrl, isPlaying, progress, playlist,volume,isFirstPlay,playMode },
+        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode },
         play,
         pause,
         next,
@@ -57,25 +67,25 @@ export default function PlayerBar() {
 
     const handleVolumeChange = (event, newValue) => {
         setVolume(newValue / 100); // 音量范围为 0-1
-      };
+    };
 
     const handlePlayPause = () => {
         if (isPlaying) {
             pause();
         } else if (playlist.length > 0) {
-            
-                console.log("恢复播放");
-                if(isFirstPlay)
-                {
-                    play(playlist[0]); // 播放第一首歌
-                    setFirstPlay(false);
-                }
-                
-                    resume(); // 恢复播放
 
-         
-        
-    }};
+            console.log("恢复播放");
+            if (isFirstPlay) {
+                play(playlist[0]); // 播放第一首歌
+                setFirstPlay(false);
+            }
+
+            resume(); // 恢复播放
+
+
+
+        }
+    };
 
     const handleProgressChange = (event, newValue) => {
         setProgress(newValue / 100); // 将进度条值（0-100）转换为播放进度（0-1）
@@ -99,25 +109,25 @@ export default function PlayerBar() {
             <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
                 {/* 左侧: 歌曲图片、名称、歌手 */}
                 <Box display="flex" alignItems="center" gap={2} sx={{ minWidth: "200px", maxWidth: "300px" }}>
-    <Avatar
-        src={coverUrl || "https://via.placeholder.com/50"}
-        alt="Song Cover"
-        sx={{
-            width: 50,
-            height: 50,
-            borderRadius: 2,
-            backgroundColor: "rgba(0,0,0,0.08)",
-        }}
-    />
-    <Box sx={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", width: "100%" }}>
-        <Typography variant="body1" color="white" sx={{ fontSize: "16px", fontWeight: "bold" }}>
-            {songName || "暂无播放"}
-        </Typography>
-        <Typography variant="body2" color="gray" sx={{ fontSize: "14px" }}>
-            {artistName || "未知歌手"}
-        </Typography>
-    </Box>
-</Box>
+                    <Avatar
+                        src={coverUrl || "https://via.placeholder.com/50"}
+                        alt="Song Cover"
+                        sx={{
+                            width: 50,
+                            height: 50,
+                            borderRadius: 2,
+                            backgroundColor: "rgba(0,0,0,0.08)",
+                        }}
+                    />
+                    <Box sx={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", width: "100%" }}>
+                        <Typography variant="body1" color="white" sx={{ fontSize: "16px", fontWeight: "bold" }}>
+                            {songName || "暂无播放"}
+                        </Typography>
+                        <Typography variant="body2" color="gray" sx={{ fontSize: "14px" }}>
+                            {artistName || "未知歌手"}
+                        </Typography>
+                    </Box>
+                </Box>
 
                 {/* 中间: 播放控制和进度条 */}
                 <Box
@@ -142,8 +152,8 @@ export default function PlayerBar() {
                         </IconButton>
                     </Box>
                     <Slider
-                        
-                        value={progress*100}
+
+                        value={progress * 100}
                         onChange={handleProgressChange}
                         sx={{
                             color: "white",
@@ -179,8 +189,8 @@ export default function PlayerBar() {
                     <Box display="flex" alignItems="center" gap={1}>
                         <VolumeDown sx={{ color: "white" }} />
                         <Slider
-                        value={volume * 100} // 音量转换为 0-100
-                        onChange={handleVolumeChange} // 处理音量变化
+                            value={volume * 100} // 音量转换为 0-100
+                            onChange={handleVolumeChange} // 处理音量变化
                             sx={{
                                 color: "white",
                                 width: "150px",
@@ -192,19 +202,19 @@ export default function PlayerBar() {
                     <IconButton onClick={toggleDrawer}>
                         <ListIcon sx={{ color: "white" }} />
                         {/* 点击图标后显示的 PlaylistDrawer */}
-                    {isDrawerOpen && (
-                    <Box sx={{ position: "absolute", top: -400, right: -100 }}>
-                        <PlaylistDrawer isOpen={isDrawerOpen} toggleDrawer={toggleDrawer} />
-                    </Box>
-                    )}
+                        {(isDrawerOpen || isAnimating) && (
+                            <Box sx={{ position: "absolute", top: -400, right: -100 }}>
+                                <PlaylistDrawer isOpen={isDrawerOpen} toggleDrawer={toggleDrawer} />
+                            </Box>
+                        )}
                     </IconButton>
-                     {/* 播放模式按钮 */}
-      <IconButton onClick={togglePlayMode}>
-        {playMode === "order" && <PlaylistPlay sx={{ color: "white" }} />} {/* 顺序播放 */}
-        {playMode === "shuffle" && <Shuffle sx={{ color: "white" }} />} {/* 随机播放 */}
-        {playMode === "repeat" && <Repeat sx={{ color: "white" }} />} {/* 循环播放 */}
-        {playMode === "repeatOne" && <RepeatOne sx={{ color: "white" }} />} {/* 单曲循环 */}
-      </IconButton>
+                    {/* 播放模式按钮 */}
+                    <IconButton onClick={togglePlayMode}>
+                        {playMode === "order" && <PlaylistPlay sx={{ color: "white" }} />} {/* 顺序播放 */}
+                        {playMode === "shuffle" && <Shuffle sx={{ color: "white" }} />} {/* 随机播放 */}
+                        {playMode === "repeat" && <Repeat sx={{ color: "white" }} />} {/* 循环播放 */}
+                        {playMode === "repeatOne" && <RepeatOne sx={{ color: "white" }} />} {/* 单曲循环 */}
+                    </IconButton>
                 </Box>
             </Toolbar>
         </AppBar>
