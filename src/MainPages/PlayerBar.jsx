@@ -7,6 +7,9 @@ import {
     Slider,
     Typography,
     Avatar,
+
+    
+    
 } from "@mui/material";
 import {
     PlayArrow,
@@ -21,12 +24,22 @@ import {
     Shuffle, 
     Repeat, 
     RepeatOne,
-    List
+    List as ListIcon,
 } from "@mui/icons-material";
 import { usePlayer } from "../WebMisc/PlayerProvider";
+import { motion, AnimatePresence } from "framer-motion";
+import { Settings } from "../WebMisc/Setting";
+import PlaylistDrawer from "./PlaylistDrawer";
+
+
+
 
 export default function PlayerBar() {
-    
+    const [isDrawerOpen, setDrawerOpen] = useState(false);
+
+  const toggleDrawer = () => {
+    setDrawerOpen(!isDrawerOpen);
+  };
 
 
     const {
@@ -176,8 +189,14 @@ export default function PlayerBar() {
                         />
                         <VolumeUp sx={{ color: "white" }} />
                     </Box>
-                    <IconButton>
-                        <List sx={{ color: "white" }} />
+                    <IconButton onClick={toggleDrawer}>
+                        <ListIcon sx={{ color: "white" }} />
+                        {/* 点击图标后显示的 PlaylistDrawer */}
+                    {isDrawerOpen && (
+                    <Box sx={{ position: "absolute", top: -400, right: -100 }}>
+                        <PlaylistDrawer isOpen={isDrawerOpen} toggleDrawer={toggleDrawer} />
+                    </Box>
+                    )}
                     </IconButton>
                      {/* 播放模式按钮 */}
       <IconButton onClick={togglePlayMode}>

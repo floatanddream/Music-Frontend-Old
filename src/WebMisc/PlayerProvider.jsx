@@ -5,6 +5,10 @@ import axios from 'axios';
 
 const PlayerContext = createContext();
 
+
+
+
+
 // 数据请求函数
 const fetchSongDetails = async (songId, showAlert) => {
   try {
@@ -33,7 +37,7 @@ const fetchSongDetails = async (songId, showAlert) => {
 // 播放器的 Provider
 export const PlayerProvider = ({ children }) => {
   const { showAlert } = useAlert();
-
+  const [playlistDetails, setPlaylistDetails] = useState([]);
   const [state, setState] = useState({
     currentSongId: null,
     songUrl: null,
@@ -50,6 +54,39 @@ export const PlayerProvider = ({ children }) => {
   });
 
   const audioRef = useRef(null);
+
+
+  // 监听 playlist 的变化
+  useEffect(() => {
+    if (state.playlist.length > 0) {
+      fetchSongDetailsNoUrl(state.playlist);
+    } else {
+      setPlaylistDetails([]);
+    }
+  }, [state.playlist]);
+
+
+  // 获取歌曲详情的方法
+const fetchSongDetailsNoUrl = async (ids) => {
+  try {
+    
+    const response = await axios.get(`http://${Settings.Server_Host}:7777/api/songs/${ids.join(",")}`);
+
+    if (response.status === 200 && response.data.success) {
+      setPlaylistDetails(response.data.data); // 设置详细数据
+    } else {
+      console.error("Failed to fetch song details:", response.data.errorMsg);
+    }
+  } catch (error) {
+    console.error("Error fetching song details:", error);
+  }
+};
+
+const deleteSong = (songId) => {
+  setPlaylist((prev) => prev.filter((id) => id !== songId));
+};
+
+
 
   // 插入到下一首
   const insertNext = (songId) => {
@@ -221,6 +258,9 @@ export const PlayerProvider = ({ children }) => {
         setFirstPlay,
         togglePlayMode,
         insertNext,
+        deleteSong,
+        playlistDetails,
+
       }}
     >
       {children}
