@@ -92,7 +92,7 @@ function PlaylistDrawer({ isOpen, toggleDrawer }) {
                     >
                         当前播放列表 ({playlistDetails.length || 0})
                     </Typography>
-                    <List
+                    {<List
                         sx={{
                             flex: 1,
                             overflowY: "auto",
@@ -206,7 +206,8 @@ function PlaylistDrawer({ isOpen, toggleDrawer }) {
                                 </Box>
                             </ListItem>
                         ))}
-                    </List>
+                    </List> 
+                    }
                 </Box>
             </motion.div>
         )}

@@ -1,3 +1,3 @@
 export  const Settings={
-    Server_Host: "10.135.14.152",
+    Server_Host: "192.168.31.98",
 }

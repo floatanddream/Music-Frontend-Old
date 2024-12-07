@@ -35,6 +35,7 @@ function Background() {
                 renderer={PixiRenderer}
                 fps={60}
                 renderScale={1}
+                flowSpeed={5}
                 // playing={true}
             />
 

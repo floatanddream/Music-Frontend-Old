@@ -69,6 +69,7 @@ export const PlayerProvider = ({ children }) => {
   // 获取歌曲详情的方法
 const fetchSongDetailsNoUrl = async (ids) => {
   try {
+    // console.log(ids);
     
     const response = await axios.get(`http://${Settings.Server_Host}:7777/api/songs/${ids.join(",")}`);
 
@@ -83,8 +84,11 @@ const fetchSongDetailsNoUrl = async (ids) => {
 };
 
 const deleteSong = (songId) => {
-  setPlaylist((prev) => prev.filter((id) => id !== songId));
+  const newPlaylist = state.playlist.filter((id) => id !== songId); // 生成新数组
+  // console.log("New playlist:", newPlaylist); // 打印调试
+  setPlaylist(newPlaylist); // 更新状态
 };
+
 
 
 

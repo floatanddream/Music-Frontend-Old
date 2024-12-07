@@ -37,7 +37,7 @@ function UserControl() {
 
   // 点击用户控制组件逻辑
   const handleUserControlClick = () => {
-    console.log(isLoggedIn);
+    // console.log(isLoggedIn);
     if (isLoggedIn()) {
       // 如果已登录，打开用户中心
       handleOpenUserCenter();

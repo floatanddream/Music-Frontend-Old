@@ -38,7 +38,7 @@ export const AlertProvider = ({ children }) => {
               initial={{ x: '100%', opacity: 0 }} // 初始状态（从右侧外部）
               animate={{ x: -50, opacity: 1 }} // 滑入到右侧，保留 20px 间距
               exit={{ x: '100%', opacity: 0 }} // 出场动画
-              transition={{ duration: 0.5 }} // 动画时长
+              transition={{ type: "spring", stiffness: 600, damping: 30 }} // 动画时长
               style={{ marginBottom: '8px' }} // 通知间距
             >
               <Alert severity={alert.severity} sx={{ width: '100%' }}>
