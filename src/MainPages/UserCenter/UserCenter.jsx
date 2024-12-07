@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Avatar, Typography, Button, Divider } from "@mui/material";
+import { Box, Avatar, Typography, Button, Divider, IconButton } from "@mui/material";
 import { motion } from "framer-motion";
 import { useUser } from "../../WebMisc/UserProvider";
 import { useAlert } from "../../WebMisc/AlertProvider";
@@ -9,7 +9,7 @@ import { usePlayer } from "../../WebMisc/PlayerProvider";
 const UserCenter = ({ user, isOpen, onClose }) => {
     const { showAlert } = useAlert();
     const { logout, isLoggedIn } = useUser();
-    const {addToPlaylist} = usePlayer();
+    const { addToPlaylist } = usePlayer();
     if (!isOpen) return null;
 
     return (
@@ -174,56 +174,55 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                                         }}
                                     >
                                         {/* 图片头像 */}
-                                        <Avatar
-                                        
-                                            src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${song.picFilename}`}
-                                            alt={song.title}
+                                        <IconButton
                                             sx={{
-                                                width: "100%",
-                                                height: "100%",
-                                                border: "3px solid rgba(255, 255, 255, 0.5)", // 半透明边框
-                                                boxSizing: "border-box", // 使边框不影响元素的实际尺寸
-                                                borderRadius: "50%", // 确保头像是圆形
-                                                transition: "transform 0.3s ease, box-shadow 0.3s ease", // 平滑过渡效果
-                                                "&:hover": {
-                                                    transform: "scale(1.2)", // 放大效果
-                                                    boxShadow: "0 8px 15px rgba(0, 0, 0, 0.4)", // 景深效果
+                                                position: "relative", // 确保子元素定位基于此
+                                                
+                                                "&:hover .playBtn": {
+                                                    opacity: 0.5, // 鼠标悬浮时显示播放按钮
+                                                    
                                                 },
-                                                // zIndex: 10, // 提高放大效果的层级
-
-                                            }}
-                                        />
-                                        {/* 播放按钮覆盖层 */}
-                                        <Box
-                                            className="play-overlay"
-                                            sx={{
-                                                zIndex: 1, // 保证蒙层低于放大效果
-
-                                                position: "absolute", // 相对于父元素定位
-                                                top: 0,
-                                                left: 0,
-                                                width: "100%", // 确保覆盖整个父容器
-                                                height: "100%",
-                                                borderRadius: "50%", // 保持圆形
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                backgroundColor: "rgba(0, 0, 0, 0.5)", // 半透明黑色背景
-                                                opacity: 0, // 默认隐藏
-                                                transition: "opacity 0.3s ease",
                                             }}
                                         >
-                                            <PlayCircle
+                                            <Avatar
+                                                src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${song.picFilename}`}
+                                                alt={song.title}
                                                 sx={{
-                                                    fontSize: 40,
-                                                    color: "white", // 播放按钮颜色
+                                                    width: "100%",
+                                                    height: "100%",
+                                                    border: "3px solid rgba(255, 255, 255, 0.5)", // 半透明边框
+                                                    boxSizing: "border-box",
+                                                    borderRadius: "50%", // 圆形头像
+                                                    transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                                                    "&:hover": {
+                                                        transform: "scale(1.3)", // 悬浮放大效果
+                                                        boxShadow: "0 8px 15px rgba(0, 0, 0, 0.4)",
+                                                    },
                                                 }}
-                                                onClick={()=>{
-                                                    addToPlaylist(song.songId)
-                                                    
+                                                onClick={() => {
+                                                    addToPlaylist(song.songId);
                                                 }}
                                             />
-                                        </Box>
+                                            <PlayCircle
+                                                className="playBtn"
+                                                sx={{
+
+                                                    height:"calc(100% - 20px)",
+                                                    zIndex: 11,
+                                                    position: "absolute",
+                                                    top: "50%",
+                                                    left: "50%",
+                                                    transform: "translate(-50%, -50%)", // 居中对齐
+                                                    fontSize: 40,
+                                                    color: "white", // 播放按钮颜色
+                                                    pointerEvents: "none", // 确保点击事件生效
+                                                    opacity: 0, // 默认隐藏
+                                                    transition: "opacity 0.3s ease",
+                                                }}
+                                            />
+                                        </IconButton>
+
+
                                     </Box>
 
 
