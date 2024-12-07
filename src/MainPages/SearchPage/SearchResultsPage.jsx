@@ -1,14 +1,27 @@
 import { useEffect, useState } from "react";
-import { Box, Button, List, ListItem, ListItemAvatar, ListItemText, Avatar, Typography } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+    Box,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Paper,
+    Typography,
+    Button,
+    Avatar,
+} from "@mui/material";
+import { useLocation } from "react-router-dom";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { useAlert } from "../../WebMisc/AlertProvider";
 import { Settings } from "../../WebMisc/Setting";
+import formatDuration from "../../Utils/formatDuration";
+
 const SearchResultsPage = () => {
-    const {showAlert} = useAlert();
+    const { showAlert } = useAlert();
     const { insertNext } = usePlayer();
     const location = useLocation();
-    const navigate = useNavigate();
     const [searchContent, setSearchContent] = useState("");
     const [searchResults, setSearchResults] = useState([]);
 
@@ -38,62 +51,138 @@ const SearchResultsPage = () => {
     return (
         <Box
             sx={{
-                padding: 2,
-                display: "flex",
-                flexDirection: "column",
-                gap: 2,
+                padding: 4,
                 backgroundColor: "rgba(255, 255, 255, 0.1)",
                 borderRadius: 3,
-                maxWidth: 600,
+                maxWidth: "90%",
                 margin: "auto",
+                marginTop: 4,
             }}
         >
             <Typography
-                variant="h5"
-                sx={{ color: "#fff", textAlign: "center", fontWeight: "bold" }}
+                variant="h4"
+                sx={{ color: "#fff", textAlign: "center", fontWeight: "bold", marginBottom: 2 }}
             >
-                搜索结果
+                {searchContent}
+                <Typography
+                    variant="caption"
+                    sx={{ color: "rgba(255,255,255,0.5)", textAlign: "center", fontWeight: "bold", marginBottom: 0 }}
+                >
+                    的搜索结果如下
+                </Typography>
             </Typography>
 
-            {/* 搜索结果列表 */}
+
+
             {searchResults.length > 0 ? (
-                <List>
-                    {searchResults.map((result) => (
-                        <ListItem
-                            key={result.songId}
-                            sx={{
-                                background: "rgba(255, 255, 255, 0.1)",
-                                borderRadius: 3,
-                                marginBottom: 1,
-                            }}
-                        >
-                            <ListItemAvatar>
-                                <Avatar src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${result.picFilename}`} alt={result.title} />
-                            </ListItemAvatar>
-                            <ListItemText
-                                primary={
-                                    <Typography sx={{ color: "#fff", fontWeight: "bold" }}>
-                                        {result.title}
-                                    </Typography>
-                                }
-                                secondary={
-                                    <Typography sx={{ color: "#ccc" }}>
-                                        {result.artist} - {result.album} ({result.duration}秒)
-                                    </Typography>
-                                }
-                            />
-                            <Button
-                                variant="outlined"
-                                color="secondary"
-                                onClick={() => {insertNext(result.songId);}}
+                <TableContainer
+                    component={Paper}
+                    sx={{
+                        backgroundColor: "rgba(255, 255, 255, 0.1)",
+                        borderRadius: 3,
+                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
+                        overflow: "hidden",
+                    }}
+                >
+                    <Table
+                        sx={{
+                            "& .MuiTableCell-root": {
+                                borderBottom: "none", // 去掉分割线
+                            },
+                        }}
+                        aria-label="搜索结果表格"
+                    >
+                        <TableHead>
+                            <TableRow
+                                sx={{
+                                    backgroundColor: "rgba(0, 0, 0, 0.0)",
+                                }}
                             >
-                                加入到列表
-                            </Button>
-                        </ListItem>
-                    ))}
-                </List>
+                                <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>封面</TableCell>
+                                <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>标题</TableCell>
+                                <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>歌手</TableCell>
+                                <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>专辑</TableCell>
+                                <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>时长</TableCell>
+                                <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>操作</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {searchResults.map((result) => (
+                                <TableRow
+                                    key={result.songId}
+                                    sx={{
+                                        backgroundColor: "rgba(255, 255, 255, 0.05)",
+                                        borderRadius: 2,
+                                        transition: "background-color 0.3s",
+                                        "&:hover": {
+                                            backgroundColor: "rgba(255, 255, 255, 0.15)",
+                                        },
+                                    }}
+                                >
+                                    {/* 音乐封面 */}
+                                    <TableCell>
+                                        <Avatar
+                                            src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${result.picFilename}`}
+                                            alt={result.title}
+                                            variant="square"
+                                            sx={{ width: 48, height: 48, borderRadius: 50 }}
+                                        />
+                                    </TableCell>
+                                    {/* 标题 */}
+                                    <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>
+                                        {result.title}
+                                    </TableCell>
+                                    {/* 歌手 */}
+                                    <TableCell sx={{ color: "#ccc" }}>{result.artist}</TableCell>
+                                    {/* 专辑 */}
+                                    <TableCell sx={{ color: "#ccc" }}>{result.album}</TableCell>
+                                    {/* 时长 */}
+                                    <TableCell sx={{ color: "#ccc" }}>
+                                        {formatDuration(result.duration)}
+                                    </TableCell>
+                                    {/* 操作按钮 */}
+                                    <TableCell>
+                                        <Button
+                                            variant="contained"
+                                            color="secondary"
+                                            size="small"
+                                            onClick={() => insertNext(result.songId)}
+                                            sx={{
+                                                marginRight: 1,
+                                                borderRadius: 2,
+                                                textTransform: "none",
+                                            }}
+                                        >
+                                            加入播放
+                                        </Button>
+                                        <Button
+                                            variant="outlined"
+                                            color="primary"
+                                            size="small"
+                                            onClick={() =>
+                                                showAlert(
+                                                    "info",
+                                                    `已选择歌曲：${result.title}`
+
+                                                )
+                                            }
+                                            sx={{
+                                                borderRadius: 2,
+                                                textTransform: "none",
+                                            }}
+                                        >
+                                            查看详情
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
             ) : (
-                <Typography sx={{ color: "#ccc", textAlign: "center", marginTop: 2 }}>
+                <Typography
+                    sx={{ color: "#ccc", textAlign: "center", marginTop: 2 }}
+                >
                     暂无与“{searchContent}”匹配的结果。
                 </Typography>
             )}

@@ -30,7 +30,7 @@ import { usePlayer } from "../WebMisc/PlayerProvider";
 import { motion, AnimatePresence } from "framer-motion";
 import { Settings } from "../WebMisc/Setting";
 import PlaylistDrawer from "./PlaylistDrawer";
-
+import formatDuration from "../Utils/formatDuration";
 
 
 
@@ -50,6 +50,11 @@ export default function PlayerBar() {
             setDrawerOpen(true); // 打开抽屉
         }
     };
+
+    function durationvaluetext(value)
+    {
+        return formatDuration(value*100);
+    }
 
 
     const {
@@ -154,6 +159,8 @@ export default function PlayerBar() {
                     <Slider
 
                         value={progress * 100}
+                        valueLabelDisplay="auto"
+                        getAriaValueText={durationvaluetext}
                         onChange={handleProgressChange}
                         sx={{
                             color: "white",

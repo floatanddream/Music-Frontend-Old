@@ -13,13 +13,8 @@ import { PlayArrow, Delete, PlaylistAdd } from "@mui/icons-material";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePlayer } from "../WebMisc/PlayerProvider";
 import { Settings } from "../WebMisc/Setting";
+import formatDuration from "../Utils/formatDuration";
 
-// 格式化歌曲时长
-function formatDuration(durationInSeconds) {
-    const minutes = Math.floor(durationInSeconds / 60);
-    const seconds = durationInSeconds % 60;
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-}
 
 
 function PlaylistDrawer({ isOpen, toggleDrawer }) {
