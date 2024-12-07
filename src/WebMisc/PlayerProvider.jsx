@@ -94,6 +94,7 @@ const deleteSong = (songId) => {
 
   // 插入到下一首
   const insertNext = (songId) => {
+    showAlert('info',"已插入到下一首")
     setState((prevState) => {
       const currentIndex = prevState.playlist.indexOf(prevState.currentSongId);
       if (currentIndex === -1) {
@@ -219,7 +220,10 @@ const deleteSong = (songId) => {
     setState((prevState) => ({ ...prevState, progress }));
   };
 
-  const addToPlaylist = (songId) => setState((prevState) => ({ ...prevState, playlist: [...prevState.playlist, songId] }));
+  const addToPlaylist = (songId) => {
+    showAlert("info",`已添加到播放列表`);
+    setState((prevState) => ({ ...prevState, playlist: [...prevState.playlist, songId] }))
+  };
 
   const removeFromPlaylist = (songId) =>
     setState((prevState) => ({ ...prevState, playlist: prevState.playlist.filter((id) => id !== songId) }));

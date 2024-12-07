@@ -9,6 +9,7 @@ import { UserProvider } from './WebMisc/UserProvider'
 import UserInfoModal from './MainPages/UserCenter/UserInfoModal';
 import HomePage from './MainPages/HomePages/HomePage';
 import { PlayerProvider } from './WebMisc/PlayerProvider';
+import SearchResultsPage from './MainPages/SearchPage/SearchResultsPage';
 
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
@@ -38,6 +39,10 @@ function App() {
                   <Route index element={<HomePage />} />
                   <Route path="popular" element={<PopularPage />} />
                   <Route path="my-music" element={<MyMusicPage />} />
+                  <Route
+                    path="/search"
+                    element={<SearchResultsPage />}
+                  />
                 </Route>
               </Routes>
             </Router>

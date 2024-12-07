@@ -220,7 +220,7 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                                                 }}
                                                 onClick={()=>{
                                                     addToPlaylist(song.songId)
-                                                    showAlert("success",`已添加到播放列表`);
+                                                    
                                                 }}
                                             />
                                         </Box>

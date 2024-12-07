@@ -6,7 +6,7 @@ import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import InputBase from '@mui/material/InputBase';
-import MenuIcon from '@mui/icons-material/Menu';
+import { useNavigate } from "react-router-dom";
 import SearchIcon from '@mui/icons-material/Search';
 
 const Search = styled('div')(({ theme }) => ({
@@ -54,13 +54,20 @@ const Search = styled('div')(({ theme }) => ({
   }));
 //搜索功能
 function SearchAppBar() {
-    
-   const [searchContent, setSearchContent] = useState("");
+  const navigate = useNavigate();
+  const [searchContent, setSearchContent] = React.useState("");
 
-    function searchContentChange(e) {
-        setSearchContent(e.target.value);
-        // console.log(e.target.value);
+  // 当输入内容变化时更新 searchContent
+  function searchContentChange(e) {
+    setSearchContent(e.target.value);
+  }
+
+  // 当按下回车键时跳转到搜索页面
+  function handleKeyDown(e) {
+    if (e.key === "Enter" && searchContent.trim()) {
+      navigate(`/search?content=${searchContent}`);
     }
+  }
 
   return (
     <Search id="search">
@@ -70,11 +77,11 @@ function SearchAppBar() {
       <StyledInputBase
         placeholder="风的颜色"
         inputProps={{ "aria-label": "search" }}
-        onChange={(e) => searchContentChange(e)}
+        onChange={searchContentChange}
+        onKeyDown={handleKeyDown} // 监听回车键事件
         value={searchContent}
       />
     </Search>
   );
 }
-
 export default SearchAppBar;

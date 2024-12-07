@@ -19,11 +19,6 @@ function NavBar() {
                 <nav id="Nav-Bar">
                     {/* Nav条的左边元素 */}
                     <div id="Bar-Left">
-                        {/* <div id="logo">
-                            <img src="https://p1.music.126.net/lE3-1vHK8_nSjimh9WEQKw==/109951168848074408.jpg"></img>
-                            <span>Toxic音乐</span>
-                        </div> */}
-
                         <SearchAppBar></SearchAppBar>
                     </div>
                     <div id="Bar-Right">
