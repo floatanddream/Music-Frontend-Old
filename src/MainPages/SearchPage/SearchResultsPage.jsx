@@ -100,7 +100,9 @@ const SearchResultsPage = () => {
                     <CircularProgress color="secondary" />
                 </Box>
             ) : searchResults.length > 0 ? (
+
                 <SongListShow SongData={searchResults}></SongListShow>
+                
             ) : (
                 <Typography
                     sx={{ color: "#ccc", textAlign: "center", marginTop: 2 }}

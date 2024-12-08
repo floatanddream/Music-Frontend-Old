@@ -51,11 +51,11 @@ export default function PlayerBar() {
         }
     };
 
-    
+
 
 
     const {
-        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode,duration },
+        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode, duration },
         play,
         pause,
         next,
@@ -66,14 +66,6 @@ export default function PlayerBar() {
         setFirstPlay,
         togglePlayMode,
     } = usePlayer();
-
-    function durationvaluetext(value)
-    {
-        
-        return "0:00";
-        
-        return formatDuration(60);
-    }
 
 
     const handleVolumeChange = (event, newValue) => {
@@ -142,57 +134,80 @@ export default function PlayerBar() {
 
                 {/* 中间: 播放控制和进度条 */}
                 <Box
-                    display="flex"
-                    alignItems="center"
-                    flexDirection="column"
-                    sx={{ flex: 1, mx: 4 }}
-                >
-                    <Box display="flex" alignItems="center" gap={2}>
-                        <IconButton onClick={previous}>
-                            <SkipPrevious sx={{ color: "white" }} />
-                        </IconButton>
-                        <IconButton onClick={handlePlayPause}>
-                            {isPlaying ? (
-                                <Pause sx={{ color: "white" }} />
-                            ) : (
-                                <PlayArrow sx={{ color: "white" }} />
-                            )}
-                        </IconButton>
-                        <IconButton onClick={next}>
-                            <SkipNext sx={{ color: "white" }} />
-                        </IconButton>
-                    </Box>
-                    <Slider
+    display="flex"
+    alignItems="center"
+    flexDirection="column"
+    sx={{ flex: 1, mx: 4 }}
+>
+    <Box display="flex" alignItems="center" gap={2}>
+        <IconButton onClick={previous}>
+            <SkipPrevious sx={{ color: "white" }} />
+        </IconButton>
+        <IconButton onClick={handlePlayPause}>
+            {isPlaying ? (
+                <Pause sx={{ color: "white" }} />
+            ) : (
+                <PlayArrow sx={{ color: "white" }} />
+            )}
+        </IconButton>
+        <IconButton onClick={next}>
+            <SkipNext sx={{ color: "white" }} />
+        </IconButton>
+    </Box>
 
-                        value={progress * 100}
-                        valueLabelDisplay="auto"
-                        getAriaValueText={durationvaluetext}
-                        onChange={handleProgressChange}
-                        sx={{
-                            color: "white",
-                            width: "100%",
-                            mt: 1,
-                            "& .MuiSlider-thumb": {
-                                width: 8,
-                                height: 8,
-                                transition: "0.3s cubic-bezier(.47,1.64,.41,.8)",
-                                "&::before": {
-                                    boxShadow: "0 2px 12px 0 rgba(0,0,0,0.4)",
-                                },
-                                "&:hover, &.Mui-focusVisible": {
-                                    boxShadow: `0px 0px 0px 8px rgba(255, 255, 255, 0.16)`,
-                                },
-                                "&.Mui-active": {
-                                    width: 20,
-                                    height: 20,
-                                },
-                            },
-                            "& .MuiSlider-rail": {
-                                opacity: 0.28,
-                            },
-                        }}
-                    />
-                </Box>
+    {/* 添加进度显示 */}
+    <Box display="flex" alignItems="center" width="100%" sx={{ mt: 1 }}>
+        <Typography
+            variant="body2"
+            color="white"
+            sx={{ minWidth: "40px", textAlign: "center" }}
+        >
+            {formatDuration(progress * duration) || "0:00"}
+        </Typography>
+
+        <Slider
+            value={progress * 100}
+            valueLabelDisplay="auto"
+            valueLabelFormat={(value) => {
+                const currentTime = (value / 100) * duration; // 当前时间（秒）
+                return formatDuration(currentTime); // 格式化为 mm:ss
+            }}
+            onChange={handleProgressChange}
+            sx={{
+                color: "white",
+                flex: 1, // 自动扩展 Slider 宽度
+                mx: 2, // 左右间距
+                "& .MuiSlider-thumb": {
+                    width: 8,
+                    height: 8,
+                    transition: "0.3s cubic-bezier(.47,1.64,.41,.8)",
+                    "&::before": {
+                        boxShadow: "0 2px 12px 0 rgba(0,0,0,0.4)",
+                    },
+                    "&:hover, &.Mui-focusVisible": {
+                        boxShadow: `0px 0px 0px 8px rgba(255, 255, 255, 0.16)`,
+                    },
+                    "&.Mui-active": {
+                        width: 20,
+                        height: 20,
+                    },
+                },
+                "& .MuiSlider-rail": {
+                    opacity: 0.28,
+                },
+            }}
+        />
+
+        <Typography
+            variant="body2"
+            color="white"
+            sx={{ minWidth: "40px", textAlign: "center" }}
+        >
+            {formatDuration(duration) || "0:00"}
+        </Typography>
+    </Box>
+</Box>
+
 
                 {/* 右侧: 喜欢按钮、音量、播放列表 */}
                 <Box display="flex" alignItems="center" gap={3}>

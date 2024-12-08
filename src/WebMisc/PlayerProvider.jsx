@@ -187,6 +187,7 @@ const deleteSong = (songId) => {
         artistName: songDetails.artistName,
         coverUrl: songDetails.coverUrl,
         isPlaying: true,
+        duration:songDetails.duration,
       }));
 
       if (audioRef.current) {

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import "./HomePage.css"
 import { usePlayer } from '../../WebMisc/PlayerProvider';
 import { Button } from '@mui/material';
+import { useUser } from '../../WebMisc/UserProvider';
+import SongListShow from '../MiscCompoents/SongListShow';
 // 格言列表
 const quotes = [
   "生活不是等待暴风雨过去，而是要学会在雨中跳舞。",
@@ -73,6 +75,7 @@ const AddToPlaylistButton = ({ songId }) => {
 
 
 function HomePage() {
+  const { user } = useUser();
   const {addToPlaylist} = usePlayer();
   const [songs, setSongs] = useState([]);
   const [playlists, setPlaylists] = useState([]);
@@ -106,13 +109,7 @@ function HomePage() {
       <section className="song-recommendation">
         <h2>歌曲推荐</h2>
         <div className="recommendation-list">
-          {songs.map((song, index) => (
-            <div key={index} className="recommendation-item">
-              <img src={song.coverUrl} alt={song.title} />
-              <div>{song.title}</div>
-              <div>{song.artist}</div>
-            </div>
-          ))}
+          <SongListShow SongData={user.likedSongs}></SongListShow>
         </div>
       </section>
 
