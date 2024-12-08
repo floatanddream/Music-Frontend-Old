@@ -1,6 +1,7 @@
 // UserContext.js
 import React, { createContext, useContext, useState,useEffect } from "react";
-
+import { useAlert } from "./AlertProvider";
+import { Settings } from "./Setting";
 // 创建用户上下文
 const UserContext = createContext(null);
 
@@ -9,9 +10,17 @@ export const useUser = () => {
   return useContext(UserContext);
 };
 
+
+
+
 // UserProvider 组件
 export const UserProvider = ({ children }) => {
+  const [userLikes, setUserLikes] = useState([]); // 用户喜欢状态
+  const [userCreatedPlaylists, setUserCreatedPlaylists] = useState([]); // 用户创建的歌单
+  const [userfavoritedPlaylists, setUserFavoritedPlaylists] = useState([]); // 用户收藏的歌单
   const [user, setUser] = useState(null); // 用户信息状态
+  const {showAlert} = useAlert();
+  
 
   // 获取登录状态
   useEffect(() => {
@@ -20,6 +29,23 @@ export const UserProvider = ({ children }) => {
       setUser(JSON.parse(loggedInUser)); // 用户信息存在则更新
     }
   }, []);
+
+  useEffect(() => {
+    if (user) {
+        const uniqueLikes = Array.from(new Set(user.likedSongs.map(element => element.songId)));
+        setUserLikes(uniqueLikes); // 直接覆盖状态
+        const uniqueCreatedPlaylists = Array.from(new Set(user.createdPlaylists.map(element => element.playlistId)));
+        setUserCreatedPlaylists(uniqueCreatedPlaylists); // 直接覆盖状态
+        const uniqueFavoritedPlaylists = Array.from(new Set(user.favoritedPlaylists.map(element => element.playlistId)));
+        setUserFavoritedPlaylists(uniqueFavoritedPlaylists); // 直接覆盖状态
+    }
+}, [user]);
+
+
+  const updateUser = (userData) => {
+    setUser(userData); // 更新用户信息
+    localStorage.setItem('user', JSON.stringify(userData)); // 保存到 localStorage
+  }
 
   const login = (userData) => {
     setUser(userData); // 更新用户信息
@@ -36,8 +62,66 @@ export const UserProvider = ({ children }) => {
     return user !== null; // 如果 user 存在，则表示已登录
   };
 
+
+   // 喜欢歌曲方法
+   const likeSong = async (songId) => {
+    try {
+      const response = await fetch(`http://${Settings.Server_Host}:7777/api/songs/like/${songId}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `${localStorage.getItem("authToken")}`, // 如果有 token，添加到请求头
+        },
+      });
+      const result = await response.json();
+      if (result.success) {
+        // 更新用户信息
+        const updatedUser = {
+          ...user,
+          likedSongs: [...user.likedSongs, result.data],
+        };
+        setUser(updatedUser);
+        localStorage.setItem("user", JSON.stringify(updatedUser)); // 保存更新到 localStorage
+        showAlert('success',"喜欢歌曲成功"); // 显示成功信息
+      } else {
+        console.error("喜欢歌曲失败:", result.errorMsg);
+        showAlert('error',"喜欢歌曲失败"+result.errorMsg); // 显示错误信息
+      }
+    } catch (error) {
+      showAlert('error',"喜欢歌曲失败");
+    }
+  };
+  //取消喜欢
+  const unlikeSong = async (songId) => {
+    try {
+      const response = await fetch(`http://${Settings.Server_Host}:7777/api/songs/unlike/${songId}`, {
+        method: "Delete",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `${localStorage.getItem("authToken")}`, // 如果有 token，添加到请求头
+        },
+      });
+      const result = await response.json();
+      if (result.success) {
+        // 更新用户信息
+        const updatedUser = {
+          ...user,
+          likedSongs: user.likedSongs.filter((song) => song.songId !== songId),
+        };
+        setUser(updatedUser);
+        localStorage.setItem("user", JSON.stringify(updatedUser)); // 保存更新到 localStorage
+        showAlert('success',"取消喜欢成功"); // 显示成功信息
+      } else {
+        console.error("取消喜欢失败:", result.errorMsg);
+        showAlert('error',"取消喜欢失败"+result.errorMsg); // 显示错误信息
+      }
+    } catch (error) {
+      showAlert('error',"取消喜欢失败");
+    }
+  }
+
   return (
-    <UserContext.Provider value={{ user, login, logout,isLoggedIn }}>
+    <UserContext.Provider value={{ user, login, logout,isLoggedIn,updateUser,userLikes,userfavoritedPlaylists,userCreatedPlaylists,likeSong,unlikeSong }}>
       {children}
     </UserContext.Provider>
   );

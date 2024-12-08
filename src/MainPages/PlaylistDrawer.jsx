@@ -68,12 +68,13 @@ function PlaylistDrawer({ isOpen, toggleDrawer }) {
                 exit="exit"
                 variants={drawerVariants}
                 style={{
+                    backdropFilter:"blur(10px)",
                     position: "fixed",
                     bottom: "100px",
                     right: "0px",
                     height: "500px",
                     width: "400px",
-                    background: "linear-gradient(42deg, rgb(29 31 33 / 66%), rgb(40 44 52 / 93%))",
+                    background: "linear-gradient(42deg, rgb(29 31 33 / 90%), rgb(40 44 52 / 93%))",
                     boxShadow: "-2px 0 5px rgba(0,0,0,0.2)",
                     zIndex: 1300,
                     borderRadius: "10px 0 0 10px",

@@ -165,7 +165,7 @@ export default function PlayerBar() {
                     <Slider
 
                         value={progress * 100}
-                        valueLabelDisplay="on"
+                        valueLabelDisplay="auto"
                         getAriaValueText={durationvaluetext}
                         onChange={handleProgressChange}
                         sx={{

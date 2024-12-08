@@ -31,7 +31,7 @@ function LoginUI({onClose}) {
                 const token = response.headers.get("Authorization"); // 提取 Authorization Header
                 // console.log(token);
                 // 更新全局状态
-                login({ ...userData, token });
+                login({ ...userData });
                 
                 // 将 Token 保存到 axios 默认头部
                 axios.defaults.headers.common["Authorization"] = token;
