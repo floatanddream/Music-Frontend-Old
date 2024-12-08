@@ -51,14 +51,11 @@ export default function PlayerBar() {
         }
     };
 
-    function durationvaluetext(value)
-    {
-        return formatDuration(value*100);
-    }
+    
 
 
     const {
-        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode },
+        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode,duration },
         play,
         pause,
         next,
@@ -69,6 +66,15 @@ export default function PlayerBar() {
         setFirstPlay,
         togglePlayMode,
     } = usePlayer();
+
+    function durationvaluetext(value)
+    {
+        
+        return "0:00";
+        
+        return formatDuration(60);
+    }
+
 
     const handleVolumeChange = (event, newValue) => {
         setVolume(newValue / 100); // 音量范围为 0-1
@@ -159,7 +165,7 @@ export default function PlayerBar() {
                     <Slider
 
                         value={progress * 100}
-                        valueLabelDisplay="auto"
+                        valueLabelDisplay="on"
                         getAriaValueText={durationvaluetext}
                         onChange={handleProgressChange}
                         sx={{

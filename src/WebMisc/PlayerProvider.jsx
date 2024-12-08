@@ -39,6 +39,7 @@ export const PlayerProvider = ({ children }) => {
   const { showAlert } = useAlert();
   const [playlistDetails, setPlaylistDetails] = useState([]);
   const [state, setState] = useState({
+    duration:null,
     currentSongId: null,
     songUrl: null,
     songName: null,
