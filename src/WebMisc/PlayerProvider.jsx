@@ -20,7 +20,6 @@ const fetchSongDetails = async (songId, showAlert) => {
 
 
     const songData = songResponse.data.data[0]; // 获取歌曲信息数组的第一个元素
-    console.log(songData);
     return {
       songName: songData.title,  // 歌曲标题
       artistName: songData.artist,  // 歌手名称
@@ -273,7 +272,7 @@ const deleteSong = (songId) => {
       }}
     >
       {children}
-      <audio ref={audioRef} onTimeUpdate={handleTimeUpdate} onEnded={handleEnded} style={{ display: 'none' }} />
+      <audio ref={audioRef} onTimeUpdate={handleTimeUpdate} onEnded={handleEnded}  style={{ display: 'none' }} />
     </PlayerContext.Provider>
   );
 };

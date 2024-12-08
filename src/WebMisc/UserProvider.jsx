@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState,useEffect } from "react";
 import { useAlert } from "./AlertProvider";
 import { Settings } from "./Setting";
+import axios from "axios";
 // 创建用户上下文
 const UserContext = createContext(null);
 
@@ -42,9 +43,23 @@ export const UserProvider = ({ children }) => {
 }, [user]);
 
 
-  const updateUser = (userData) => {
-    setUser(userData); // 更新用户信息
-    localStorage.setItem('user', JSON.stringify(userData)); // 保存到 localStorage
+  const updateUser = async () => {
+    try {
+    const response = await axios.get(`http://${Settings.Server_Host}:7777/api/users/getinfo/${user.userInfo.userId}`,{withCredentials: true});
+    
+    const result = response.data;
+    if (result.success) {
+      const userData = result.data;
+      setUser(userData); // 更新用户信息
+      localStorage.setItem('user', JSON.stringify(userData)); // 保存到 localStorage
+    } else {
+      showAlert('error',"获取用户信息失败"+result.errorMsg);
+    }
+  }
+  catch(error)
+  {
+    showAlert('error',"获取用户信息失败"+error.message);
+  }
   }
 
   const login = (userData) => {
@@ -75,18 +90,11 @@ export const UserProvider = ({ children }) => {
       });
       const result = await response.json();
       if (result.success) {
-        // 更新用户信息
-        const updatedUser = {
-          ...user,
-          likedSongs: [...user.likedSongs, result.data],
-        };
-        setUser(updatedUser);
-        localStorage.setItem("user", JSON.stringify(updatedUser)); // 保存更新到 localStorage
         showAlert('success',"喜欢歌曲成功"); // 显示成功信息
       } else {
-        console.error("喜欢歌曲失败:", result.errorMsg);
         showAlert('error',"喜欢歌曲失败"+result.errorMsg); // 显示错误信息
       }
+      updateUser();
     } catch (error) {
       showAlert('error',"喜欢歌曲失败");
     }
@@ -103,14 +111,10 @@ export const UserProvider = ({ children }) => {
       });
       const result = await response.json();
       if (result.success) {
-        // 更新用户信息
-        const updatedUser = {
-          ...user,
-          likedSongs: user.likedSongs.filter((song) => song.songId !== songId),
-        };
-        setUser(updatedUser);
-        localStorage.setItem("user", JSON.stringify(updatedUser)); // 保存更新到 localStorage
+
+
         showAlert('success',"取消喜欢成功"); // 显示成功信息
+        updateUser();
       } else {
         console.error("取消喜欢失败:", result.errorMsg);
         showAlert('error',"取消喜欢失败"+result.errorMsg); // 显示错误信息
