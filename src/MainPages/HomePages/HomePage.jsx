@@ -8,14 +8,17 @@ import {
   CardContent,
   CardActionArea,
   Stack,
-  Grid2
+  Grid2,
+  IconButton
 } from "@mui/material";
+import { Refresh, RefreshOutlined } from "@mui/icons-material";
 import { motion,AnimatePresence } from "framer-motion";
 
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { useUser } from "../../WebMisc/UserProvider";
 import { Settings } from "../../WebMisc/Setting";
 import SongDisplay from "./SongDisplay";
+import { useAlert } from "../../WebMisc/AlertProvider";
 // 获取当前时间的问候语
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -57,18 +60,19 @@ function QuoteDisplay({ quote }) {
 
 
 function HomePage() {
-  const { user, userLikes } = useUser();
+  const {showAlert} = useAlert();
+  const { user, userLikes,userRecommend,fetchUserRecommend } = useUser();
   const { addIdsToPlaylist } = usePlayer();
   const [songs, setSongs] = useState([]);
   const [playlists, setPlaylists] = useState([]);
+  const [rotate, setRotate] = useState(0); // 控制旋转角度
+
+
 
 
   useEffect(() => {
     // 模拟数据加载
-    setSongs([
-      { id: 1, name: "夜曲", artist: "周杰伦", coverUrl: "song1.jpg" },
-      { id: 2, name: "晴天", artist: "周杰伦", coverUrl: "song2.jpg" },
-    ]);
+
     setPlaylists([
       { id: 1, name: "轻音乐精选", coverUrl: "playlist1.jpg" },
       { id: 2, name: "经典老歌", coverUrl: "playlist2.jpg" },
@@ -94,7 +98,7 @@ function HomePage() {
         console.error("获取格言时发生错误:", error);
       });
   }, []);
-
+  
   useEffect(() => {
     if (quotes.length > 0) {
       const intervalId = setInterval(() => {
@@ -134,15 +138,7 @@ function HomePage() {
           </Typography>
           <QuoteDisplay quote={quote} />
 
-          <Button
-            variant="contained"
-            sx={{
-              color: "#fff",
-            }}
-            onClick={() => addIdsToPlaylist(userLikes)}
-          >
-            播放我喜欢的歌曲
-          </Button>
+
         </Box>
 
         {/* 用户信息展示 */}
@@ -197,33 +193,64 @@ function HomePage() {
       </Box>
 
       {/* 歌曲推荐 */}
-      <Box sx={{ mb: 4 }}>
+      <Box
+      sx={{
+        padding: 4,
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        borderRadius: 3,
+        maxWidth: "100%",
+        marginTop: 4,
+      }}
+    >
+      {/* 推荐歌曲列表 */}
+      <Box sx={{ mb: 4, color: "#fff" }}>
+        {/* 标题 */}
         <Typography variant="h5" gutterBottom>
           猜你喜欢
         </Typography>
-        <Grid2 container spacing={3}>
-          {songs.map((song) => (
-            <Grid2 item xs={12} sm={6} md={4} key={song.id}>
-              <Card>
-                <CardActionArea>
-                  <CardMedia
-                    component="img"
-                    height="140"
-                    image={song.coverUrl}
-                    alt={song.name}
-                  />
-                  <CardContent>
-                    <Typography variant="h6">{song.name}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {song.artist}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-              </Card>
-            </Grid2>
-          ))}
-        </Grid2>
+        
+
+        {/* 刷新按钮 */}
+        <motion.div
+          animate={{ rotate }} // 绑定旋转角度
+          transition={{ duration: 0.5, ease: "easeInOut" }} // 动画持续时间和效果
+          style={{ display: "inline-block", marginBottom: "16px" }}
+        >
+          <IconButton
+            onClick={() => {
+              fetchUserRecommend(); // 刷新推荐
+              setRotate((prev) => prev + 360);
+              showAlert("success", "手气不错！");
+            }}
+            sx={{
+              color: "#fff",
+              backgroundColor: "rgba(255, 255, 255, 0.2)",
+              backdropFilter: "blur(4px)",
+              "&:hover": {
+                backgroundColor: "rgba(255, 255, 255, 0.3)",
+              },
+            }}
+          >
+            <RefreshOutlined />
+          </IconButton>
+          
+        </motion.div>
+        
+
+        {/* 推荐歌曲列表动画 */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={userRecommend?.map((song) => song.songId).join(",")} // 使用推荐列表的唯一标识触发动画
+            initial={{ opacity: 0, x: 100 }} // 动画开始：从右侧滑入
+            animate={{ opacity: 1, x: 0 }} // 动画完成：回到正常位置
+            exit={{ opacity: 0, x: -100 }} // 动画退出：向左滑出
+            transition={{ duration: 0.5, ease: "easeOut" }} // 动画时长和缓动效果
+          >
+            <SongDisplay songs={userRecommend} />
+          </motion.div>
+        </AnimatePresence>
       </Box>
+    </Box>
 
       {/* 推荐歌单 */}
       <Box sx={{ mb: 4 }}>
@@ -259,7 +286,18 @@ function HomePage() {
           color:"#fff"
         }}>
           我喜欢的歌曲
+          
         </Typography>
+        <Button
+            variant="contained"
+            color="warning"
+            sx={{
+              color: "#fff",
+            }}
+            onClick={() => addIdsToPlaylist(userLikes)}
+          >
+            播放全部
+          </Button>
         <SongDisplay songs={user?.likedSongs}></SongDisplay>
       </Box>
     </Box>

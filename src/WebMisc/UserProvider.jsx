@@ -21,7 +21,7 @@ export const UserProvider = ({ children }) => {
   const [userfavoritedPlaylists, setUserFavoritedPlaylists] = useState([]); // 用户收藏的歌单
   const [user, setUser] = useState(null); // 用户信息状态
   const {showAlert} = useAlert();
-  
+  const [userRecommend, setUserRecommend] = useState(null); // 用户推荐歌曲 Song数组对象
 
   // 获取登录状态
   useEffect(() => {
@@ -42,11 +42,46 @@ export const UserProvider = ({ children }) => {
     }
 }, [user]);
 
+  useEffect(() => {
+    if (user) {
+      fetchUserRecommend();
+    }
+  }, []);
+
+const fetchUserRecommend = async () => {
+  try {
+    // 从 localStorage 获取 token
+    const token = localStorage.getItem('authToken');
+
+    const response = await axios.get(
+      `http://${Settings.Server_Host}:7777/api/songs/recommend`,
+      {
+        withCredentials: true, // 如果需要发送跨域 Cookie
+        headers: {
+          Authorization: `${token}`, // 在请求头中加入 token
+        },
+      }
+    );
+
+    const result = response.data;
+    if (result.success) {
+      const userData = result.data;
+      setUserRecommend(userData); // 更新用户推荐
+    } else {
+      showAlert('error', '获取用户推荐失败: ' + result.errorMsg);
+    }
+  } catch (error) {
+    showAlert('error', '获取用户推荐失败: ' + error.message);
+  }
+};
+
+
+
+
 
   const updateUser = async () => {
     try {
     const response = await axios.get(`http://${Settings.Server_Host}:7777/api/users/getinfo/${user.userInfo.userId}`,{withCredentials: true});
-    
     const result = response.data;
     if (result.success) {
       const userData = result.data;
@@ -125,7 +160,8 @@ export const UserProvider = ({ children }) => {
   }
 
   return (
-    <UserContext.Provider value={{ user, login, logout,isLoggedIn,updateUser,userLikes,userfavoritedPlaylists,userCreatedPlaylists,likeSong,unlikeSong }}>
+    <UserContext.Provider value={{ user, login, logout,isLoggedIn,updateUser,userLikes,userfavoritedPlaylists,userCreatedPlaylists,likeSong,unlikeSong,
+    userRecommend,fetchUserRecommend }}>
       {children}
     </UserContext.Provider>
   );
