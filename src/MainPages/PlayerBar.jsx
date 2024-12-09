@@ -196,6 +196,26 @@ export default function PlayerBar() {
                                 "& .MuiSlider-rail": {
                                     opacity: 0.28,
                                 },
+                                '& .MuiSlider-valueLabel': {
+                                    lineHeight: 1.2,
+                                    fontSize: 12,
+                                    background: 'unset',
+                                    padding: 0,
+                                    width: 40,
+                                    height:40,
+                                    backdropFilter:"blur(20px)",
+                                    borderRadius: '50% 50% 50% 0',
+                                    backgroundColor: "rgba(0,0,0,0.5)",
+                                    transformOrigin: 'bottom left',
+                                    transform: 'translate(50%, -100%) rotate(-45deg) scale(0)',
+                                    '&::before': { display: 'none' },
+                                    '&.MuiSlider-valueLabelOpen': {
+                                        transform: 'translate(50%, -100%) rotate(-45deg) scale(1)',
+                                    },
+                                    '& > *': {
+                                        transform: 'rotate(45deg)',
+                                    }
+                                },
                             }}
                         />
 

@@ -1,50 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import "./HomePage.css"
-import { usePlayer } from '../../WebMisc/PlayerProvider';
-import { Button } from '@mui/material';
-import { useUser } from '../../WebMisc/UserProvider';
-import SongListShow from '../MiscCompoents/SongListShow';
-// 格言列表
-const quotes = [
-  "生活不是等待暴风雨过去，而是要学会在雨中跳舞。",
-  "成功并非是做了很多事情，而是做了对的事情。",
-  "人生就像音乐，最美的部分往往是最不经意的。",
-  "不要等到明天，做今天能做的事。",
-  "追求卓越，成功就会在不经意间追上你。"
-];
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Card,
+  CardMedia,
+  CardContent,
+  CardActionArea,
+  Stack,
+  Grid2
+} from "@mui/material";
+import { motion,AnimatePresence } from "framer-motion";
 
-// 模拟获取歌曲推荐和歌单推荐的函数
-const fetchRecommendedSongs = () => {
-  return [
-    { title: "Song 1", artist: "Artist A", coverUrl: "https://via.placeholder.com/100" },
-    { title: "Song 2", artist: "Artist B", coverUrl: "https://via.placeholder.com/100" },
-    { title: "Song 3", artist: "Artist C", coverUrl: "https://via.placeholder.com/100" }
-  ];
-};
-
-const fetchRecommendedPlaylists = () => {
-  return [
-    { name: "热门歌单 1", coverUrl: "https://via.placeholder.com/100" },
-    { name: "热门歌单 2", coverUrl: "https://via.placeholder.com/100" },
-    { name: "我的收藏歌单", coverUrl: "https://via.placeholder.com/100" }
-  ];
-};
-
-const fetchUserLikedSongs = () => {
-  return [
-    { title: "User Song 1", artist: "User Artist", coverUrl: "https://via.placeholder.com/100" },
-    { title: "User Song 2", artist: "User Artist", coverUrl: "https://via.placeholder.com/100" }
-  ];
-};
-
-const fetchUserLikedPlaylists = () => {
-  return [
-    { name: "User Playlist 1", coverUrl: "https://via.placeholder.com/100" },
-    { name: "User Playlist 2", coverUrl: "https://via.placeholder.com/100" }
-  ];
-};
-
-// 获取当前时间并生成问候语
+import { usePlayer } from "../../WebMisc/PlayerProvider";
+import { useUser } from "../../WebMisc/UserProvider";
+import { Settings } from "../../WebMisc/Setting";
+import SongDisplay from "./SongDisplay";
+// 获取当前时间的问候语
 const getGreeting = () => {
   const hour = new Date().getHours();
   if (hour < 12) return "早上好";
@@ -52,108 +24,245 @@ const getGreeting = () => {
   return "晚上好";
 };
 
-
-const AddToPlaylistButton = ({ songId }) => {
-  const { addToPlaylist } = usePlayer();
-
-  const handleAddToPlaylist = () => {
-      addToPlaylist(songId);
-      alert(`已将歌曲 ${songId} 添加到播放列表`);
-  };
-
+function QuoteDisplay({ quote }) {
   return (
-      <Button
-          variant="contained"
-          color="primary"
-          onClick={handleAddToPlaylist}
+    <AnimatePresence mode="wait"> {/* 确保组件退出后再加载 */}
+      <motion.div
+        key={quote[0]} // 使用 quote 的内容作为唯一 key
+        initial={{ opacity: 0, x: -20 }} // 初始状态：透明 & 向下偏移
+        animate={{ opacity: 1, x: 0 }} // 动画完成：完全可见 & 归位
+        exit={{ opacity: 0, x: 20 }} // 退出动画：透明 & 向上偏移
+        transition={{ duration: 0.5, ease: "easeOut" }} // 动画时长 & 缓动效果
       >
-          添加到播放列表
-      </Button>
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          {quote[0]}
+          <Typography variant="subtitle1" sx={{ mb: 2 }}>
+            《{quote[1]}》
+          </Typography>
+        </Typography>
+      </motion.div>
+    </AnimatePresence>
   );
-};
+}
+
+
+
+
+
+
+
+
+
 
 
 
 function HomePage() {
-  const { user } = useUser();
-  const {addToPlaylist} = usePlayer();
+  const { user, userLikes } = useUser();
+  const { addIdsToPlaylist } = usePlayer();
   const [songs, setSongs] = useState([]);
   const [playlists, setPlaylists] = useState([]);
-  const [likedSongs, setLikedSongs] = useState([]);
-  const [likedPlaylists, setLikedPlaylists] = useState([]);
-  const [quote, setQuote] = useState("");
-  // addToPlaylist(55);
+
+
   useEffect(() => {
-    // 模拟获取数据
-    setSongs(fetchRecommendedSongs());
-    setPlaylists(fetchRecommendedPlaylists());
-    setLikedSongs(fetchUserLikedSongs());
-    setLikedPlaylists(fetchUserLikedPlaylists());
-    setQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+    // 模拟数据加载
+    setSongs([
+      { id: 1, name: "夜曲", artist: "周杰伦", coverUrl: "song1.jpg" },
+      { id: 2, name: "晴天", artist: "周杰伦", coverUrl: "song2.jpg" },
+    ]);
+    setPlaylists([
+      { id: 1, name: "轻音乐精选", coverUrl: "playlist1.jpg" },
+      { id: 2, name: "经典老歌", coverUrl: "playlist2.jpg" },
+    ]);
+
   }, []);
 
-  return (
-    <>
-      {/* 打招呼模块 */}
-      <section className="greeting">
-      <AddToPlaylistButton songId={185352} />
-        <h1>{`${getGreeting()}！用户名`}</h1>
-      </section>
+  const [quote, setQuote] = useState(["生活就像海洋，只有意志坚强的人，才能到达彼岸。","马丁·路德·金"]);
+  const [quotes, setQuotes] = useState([]);
 
-      {/* 格言模块 */}
-      <section className="quote">
-        <blockquote>{quote}</blockquote>
-      </section>
+  useEffect(() => {
+    // 从API获取格言
+    fetch(`http://${Settings.Server_Host}:7777/api/quotes/get/10`)
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success && data.data) {
+          setQuotes(data.data.map((quote) => [quote.content, quote.source])); // 提取格言内容
+        } else {
+          console.error("获取格言失败", data.errorMsg || "未知错误");
+        }
+      })
+      .catch((error) => {
+        console.error("获取格言时发生错误:", error);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (quotes.length > 0) {
+      const intervalId = setInterval(() => {
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        setQuote(randomQuote); // 更新格言
+      }, 10000); // 每10秒切换一次格言
+
+      return () => clearInterval(intervalId); // 清除定时器
+    }
+  }, [quotes]);
+
+
+  return (
+    <Box
+      sx={{
+        padding: 4,
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        borderRadius: 3,
+        maxWidth: "100%",
+        marginTop: 4,
+        overflow:"visible"
+      }}
+    >
+      {/* 顶部问候区 */}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 4,
+        }}
+      >
+        {/* 问候内容 */}
+        <Box sx={{ flex: 1, color: "#fff", maxWidth: "50vh" }}>
+          <Typography variant="h4" sx={{ fontWeight: "bold" }} gutterBottom>
+            {`${getGreeting()}，${user?.userInfo.username || "游客"}！`}
+          </Typography>
+          <QuoteDisplay quote={quote} />
+
+          <Button
+            variant="contained"
+            sx={{
+              color: "#fff",
+            }}
+            onClick={() => addIdsToPlaylist(userLikes)}
+          >
+            播放我喜欢的歌曲
+          </Button>
+        </Box>
+
+        {/* 用户信息展示 */}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            ml: 4,
+            color: "#fff",
+          }}
+        >
+          {/* 用户头像 */}
+          <CardMedia
+            component="img"
+            image={
+              `http://${Settings.Server_Host}:9000/userpicture/User-Pic-x1024/${user?.userInfo.profilePicUrl
+              }` ||
+              "https://via.placeholder.com/120?text=头像" // 默认头像
+            }
+            alt="用户头像"
+            sx={{
+              width: 120,
+              height: 120,
+              borderRadius: "50%",
+              boxShadow: 3,
+            }}
+          />
+          {/* 用户等级 */}
+          <Typography
+            variant="body1"
+            sx={{ mt: 2, fontWeight: "bold", textAlign: "center" }}
+          >
+            {user?.userInfo.userLevel
+              ? `等级: ${user?.userInfo.userLevel}`
+              : "未登录"}
+          </Typography>
+          {/* 随机歌词 */}
+          <Typography
+            variant="caption"
+            sx={{
+              mt: 1,
+              fontStyle: "italic",
+              textAlign: "center",
+              color: "#fff",
+            }}
+          >
+            “没有人能随随便便成功”
+          </Typography>
+        </Box>
+      </Box>
 
       {/* 歌曲推荐 */}
-      <section className="song-recommendation">
-        <h2>歌曲推荐</h2>
-        <div className="recommendation-list">
-          <SongListShow SongData={user.likedSongs}></SongListShow>
-        </div>
-      </section>
-
-      {/* 歌单推荐 */}
-      <section className="playlist-recommendation">
-        <h2>歌单推荐</h2>
-        <div className="recommendation-list">
-          {playlists.map((playlist, index) => (
-            <div key={index} className="recommendation-item">
-              <img src={playlist.coverUrl} alt={playlist.name} />
-              <div>{playlist.name}</div>
-            </div>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h5" gutterBottom>
+          猜你喜欢
+        </Typography>
+        <Grid2 container spacing={3}>
+          {songs.map((song) => (
+            <Grid2 item xs={12} sm={6} md={4} key={song.id}>
+              <Card>
+                <CardActionArea>
+                  <CardMedia
+                    component="img"
+                    height="140"
+                    image={song.coverUrl}
+                    alt={song.name}
+                  />
+                  <CardContent>
+                    <Typography variant="h6">{song.name}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {song.artist}
+                    </Typography>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            </Grid2>
           ))}
-        </div>
-      </section>
+        </Grid2>
+      </Box>
 
-      {/* 用户喜欢的歌曲 */}
-      <section className="liked-songs">
-        <h2>我喜欢的歌曲</h2>
-        <div className="recommendation-list">
-          {likedSongs.map((song, index) => (
-            <div key={index} className="recommendation-item">
-              <img src={song.coverUrl} alt={song.title} />
-              <div>{song.title}</div>
-              <div>{song.artist}</div>
-            </div>
+      {/* 推荐歌单 */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h5" gutterBottom>
+          推荐歌单
+        </Typography>
+        <Grid2 container spacing={3}>
+          {playlists.map((playlist) => (
+            <Grid2 item xs={12} sm={6} md={4} key={playlist.id}>
+              <Card>
+                <CardActionArea>
+                  <CardMedia
+                    component="img"
+                    height="140"
+                    image={playlist.coverUrl}
+                    alt={playlist.name}
+                  />
+                  <CardContent>
+                    <Typography variant="h6">{playlist.name}</Typography>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            </Grid2>
           ))}
-        </div>
-      </section>
+        </Grid2>
+      </Box>
 
-      {/* 用户喜欢的歌单 */}
-      <section className="liked-playlists">
-        <h2>我喜欢的歌单</h2>
-        <div className="recommendation-list">
-          {likedPlaylists.map((playlist, index) => (
-            <div key={index} className="recommendation-item">
-              <img src={playlist.coverUrl} alt={playlist.name} />
-              <div>{playlist.name}</div>
-            </div>
-          ))}
-        </div>
-
-      </section>
-    </>
+      {/* 喜欢的模块 */}
+      <Box sx={{
+        overflow:"visible"
+      }}>
+        <Typography variant="h5" gutterBottom sx={{
+          color:"#fff"
+        }}>
+          我喜欢的歌曲
+        </Typography>
+        <SongDisplay songs={user?.likedSongs}></SongDisplay>
+      </Box>
+    </Box>
   );
 }
 

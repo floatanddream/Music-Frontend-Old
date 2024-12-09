@@ -226,6 +226,25 @@ const deleteSong = (songId) => {
     setState((prevState) => ({ ...prevState, playlist: [...prevState.playlist, songId] }))
   };
 
+  const addIdsToPlaylist = (ids) => {
+    if (!Array.isArray(ids)) {
+      showAlert("error", "无效的输入，请传入一个数组");
+      return;
+    }
+  
+    // 确保不会添加重复的 ID
+    setState((prevState) => {
+      const uniqueIds = ids.filter((id) => !prevState.playlist.includes(id));
+      if (uniqueIds.length > 0) {
+        showAlert("info", `已添加 ${uniqueIds.length} 首歌曲到播放列表`);
+        return { ...prevState, playlist: [...prevState.playlist, ...uniqueIds] };
+      } else {
+        showAlert("info", "所有歌曲已在播放列表中");
+        return prevState; // 如果没有新歌曲需要添加，状态保持不变
+      }
+    });
+  };
+
   const removeFromPlaylist = (songId) =>
     setState((prevState) => ({ ...prevState, playlist: prevState.playlist.filter((id) => id !== songId) }));
 
@@ -269,7 +288,7 @@ const deleteSong = (songId) => {
         insertNext,
         deleteSong,
         playlistDetails,
-
+        addIdsToPlaylist
       }}
     >
       {children}
