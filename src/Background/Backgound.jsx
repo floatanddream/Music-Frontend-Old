@@ -34,7 +34,7 @@ function Background() {
                 album={albumUrl ? albumUrl : "https://p1.music.126.net/lE3-1vHK8_nSjimh9WEQKw==/109951168848074408.jpg"}
                 renderer={PixiRenderer}
                 fps={60}
-                renderScale={1}
+                renderScale={0.5}
                 flowSpeed={5}
                 // playing={true}
             />

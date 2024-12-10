@@ -43,9 +43,9 @@ export const UserProvider = ({ children }) => {
 }, [user]);
 
   useEffect(() => {
-    if (user) {
+    
       fetchUserRecommend();
-    }
+    
   }, []);
 
 const fetchUserRecommend = async () => {

@@ -55,7 +55,7 @@
   flex: 1;
   padding: 20px;
   background-color: rgba(63, 63, 63, 0.4); /* 半透明背景 */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0);
   backdrop-filter: blur(8px); /* 背景模糊效果 */
   overflow-y: auto; /* 确保竖向滚动 */
   scrollbar-width: thin;
