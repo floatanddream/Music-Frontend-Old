@@ -19,6 +19,7 @@ import { useUser } from "../../WebMisc/UserProvider";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 
 export default function SongListShow({ SongData }) {
+    if(!SongData) return null;
     const { insertNext } = usePlayer();
     const { likeSong, unlikeSong, userLikes } = useUser();
 

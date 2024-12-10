@@ -92,11 +92,11 @@ export default function SideBar() {
                     </ListItem>
 
                     {/* 我的 */}
-                    <ListItem>
+                    <ListItem button component={Link} to="/my-love">
                         <ListItemIcon>
-                            <PlaylistAdd sx={{ color: "white" }} />
+                            <PlaylistAdd sx={{ color: "white" }} bu />
                         </ListItemIcon>
-                        <ListItemText primary="我的" />
+                        <ListItemText primary="我喜欢的歌" />
                     </ListItem>
 
                     {/* 创建的歌单 */}

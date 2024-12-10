@@ -10,6 +10,7 @@ import UserInfoModal from './MainPages/UserCenter/UserInfoModal';
 import HomePage from './MainPages/HomePages/HomePage';
 import { PlayerProvider } from './WebMisc/PlayerProvider';
 import SearchResultsPage from './MainPages/SearchPage/SearchResultsPage';
+import MyFavoriteSongs from './MainPages/My-Love/MyFavoriteSongs';
 
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
@@ -38,7 +39,7 @@ function App() {
                   {/* 子路由 */}
                   <Route index element={<HomePage />} />
                   <Route path="popular" element={<PopularPage />} />
-                  <Route path="my-music" element={<MyMusicPage />} />
+                  <Route path="my-love" element={<MyFavoriteSongs />} />
                   <Route
                     path="/search"
                     element={<SearchResultsPage />}
