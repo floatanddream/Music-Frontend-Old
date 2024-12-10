@@ -112,16 +112,7 @@ function HomePage() {
 
 
   return (
-    <Box
-      sx={{
-        padding: 4,
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
-        borderRadius: 3,
-        maxWidth: "100%",
-        marginTop: 4,
-        overflow:"visible"
-      }}
-    >
+    <>
       {/* 顶部问候区 */}
       <Box
         sx={{
@@ -193,15 +184,7 @@ function HomePage() {
       </Box>
 
       {/* 歌曲推荐 */}
-      <Box
-      sx={{
-        padding: 4,
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
-        borderRadius: 3,
-        maxWidth: "100%",
-        marginTop: 4,
-      }}
-    >
+
       {/* 推荐歌曲列表 */}
       <Box sx={{ mb: 4, color: "#fff" }}>
         {/* 标题 */}
@@ -250,7 +233,7 @@ function HomePage() {
           </motion.div>
         </AnimatePresence>
       </Box>
-    </Box>
+    
 
       {/* 推荐歌单 */}
       <Box sx={{ mb: 4 }}>
@@ -300,7 +283,7 @@ function HomePage() {
           </Button>
         <SongDisplay songs={user?.likedSongs}></SongDisplay>
       </Box>
-    </Box>
+    </>
   );
 }
 

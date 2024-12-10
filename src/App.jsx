@@ -29,7 +29,7 @@ function App() {
       <AlertProvider>
         <PlayerProvider>
           <UserProvider>
-
+            {/* 背景模块 */}
             <Background></Background>
             <Router>
               <Routes>
@@ -56,7 +56,7 @@ function App() {
         </PlayerProvider>
       </AlertProvider>
 
-      {/* 背景模块 */}
+
 
     </>
   )
