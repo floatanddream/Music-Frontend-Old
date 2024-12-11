@@ -38,7 +38,7 @@ function App() {
                 <Route path="/" element={<MainPages />}>
                   {/* 子路由 */}
                   <Route index element={<HomePage />} />
-                  <Route path="popular" element={<PopularPage />} />
+                  {/* <Route path="popular" element={<PopularPage />} /> */}
                   <Route path="my-love" element={<MyFavoriteSongs />} />
                   <Route
                     path="/search"
