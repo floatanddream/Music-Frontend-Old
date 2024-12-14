@@ -95,7 +95,7 @@ const handleAddSong = (playlistId) => {
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} color="primary">
+        <Button onClick={onClose} color="primary" variant="contained">
           取消
         </Button>
       </DialogActions>

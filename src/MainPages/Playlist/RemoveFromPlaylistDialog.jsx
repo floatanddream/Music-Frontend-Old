@@ -60,12 +60,13 @@ function RemoveFromPlaylistDialog({ open, onClose, songID, playlistId,onReFetch 
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} color="primary">
+        <Button onClick={onClose} variant="contained" color="success">
           取消
         </Button>
         <Button
           onClick={handleRemoveSong}
-          color="secondary"
+          color="error"
+          variant="contained"
           disabled={loading} // 删除过程中禁用按钮
         >
           删除

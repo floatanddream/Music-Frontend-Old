@@ -13,8 +13,15 @@ import {
     TableSortLabel,
     Menu,
     MenuItem,
+    Tooltip,
 } from "@mui/material";
-import { MoreVert, Favorite, FavoriteBorder, PlaylistAdd, Delete } from "@mui/icons-material";
+import {
+    MoreVert,
+    Favorite,
+    FavoriteBorder,
+    PlaylistAdd,
+    Delete,
+} from "@mui/icons-material";
 import { Settings } from "../../WebMisc/Setting";
 import formatDuration from "../../Utils/formatDuration";
 import { useUser } from "../../WebMisc/UserProvider";
@@ -23,7 +30,7 @@ import AddToPlaylistDialog from "../Playlist/AddToPlaylistDialog";
 import { useDialog } from "../../WebMisc/DialogProvider";
 import RemoveFromPlaylistDialog from "../Playlist/RemoveFromPlaylistDialog";
 
-export default function SongListShow({ SongData,playListID,onReFetch }) {
+export default function SongListShow({ SongData, playListID, onReFetch }) {
     if (!SongData) return null;
 
     const { insertNext } = usePlayer();
@@ -44,9 +51,14 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
 
     const handleOpenRemoveFromPlaylistDialog = (song) => {
         openDialog(
-            <RemoveFromPlaylistDialog songID={song} onClose={closeDialog} playlistId={playListID} onReFetch={onReFetch}  />
+            <RemoveFromPlaylistDialog
+                songID={song}
+                onClose={closeDialog}
+                playlistId={playListID}
+                onReFetch={onReFetch}
+            />
         );
-    }
+    };
 
     const [menuAnchor, setMenuAnchor] = useState(null);
     const [currentSong, setCurrentSong] = useState(null);
@@ -54,15 +66,26 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
     const handleSort = (field) => {
         setSortConfig((prev) => ({
             field,
-            direction: prev.field === field && prev.direction === "asc" ? "desc" : "asc",
+            direction:
+                prev.field === field && prev.direction === "asc"
+                    ? "desc"
+                    : "asc",
         }));
     };
 
     const sortedData = [...SongData].sort((a, b) => {
-        if (a[sortConfig.field] < b[sortConfig.field]) {
+        const valueA = a[sortConfig.field];
+        const valueB = b[sortConfig.field];
+
+        const parsedValueA =
+            sortConfig.field === "duration" ? parseInt(valueA, 10) : valueA;
+        const parsedValueB =
+            sortConfig.field === "duration" ? parseInt(valueB, 10) : valueB;
+
+        if (parsedValueA < parsedValueB) {
             return sortConfig.direction === "asc" ? -1 : 1;
         }
-        if (a[sortConfig.field] > b[sortConfig.field]) {
+        if (parsedValueA > parsedValueB) {
             return sortConfig.direction === "asc" ? 1 : -1;
         }
         return 0;
@@ -78,7 +101,9 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
         setCurrentSong(null);
     };
 
-
+    const truncateText = (text, limit) => {
+        return text.length > limit ? `${text.slice(0, limit)}...` : text;
+    };
 
     return (
         <>
@@ -127,16 +152,56 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
                                     标题
                                 </TableSortLabel>
                             </TableCell>
-                            <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>歌手</TableCell>
-                            <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>专辑</TableCell>
-                            <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>时长</TableCell>
+                            <TableCell
+                                sx={{ color: "#fff", fontWeight: "bold", cursor: "pointer" }}
+                                onClick={() => handleSort("artist")}
+                            >
+                                <TableSortLabel
+                                    active={sortConfig.field === "artist"}
+                                    direction={sortConfig.direction}
+                                    sx={{ color: "#fff" }}
+                                >
+                                    歌手
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell
+                                sx={{ color: "#fff", fontWeight: "bold", cursor: "pointer" }}
+                                onClick={() => handleSort("album")}
+                            >
+                                <TableSortLabel
+                                    active={sortConfig.field === "album"}
+                                    direction={sortConfig.direction}
+                                    sx={{ color: "#fff" }}
+                                >
+                                    专辑
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell
+                                sx={{ color: "#fff", fontWeight: "bold", cursor: "pointer" }}
+                                onClick={() => handleSort("duration")}
+                            >
+                                <TableSortLabel
+                                    active={sortConfig.field === "duration"}
+                                    direction={sortConfig.direction}
+                                    sx={{ color: "#fff" }}
+                                >
+                                    时长
+                                </TableSortLabel>
+                            </TableCell>
                             <TableCell sx={{ color: "#fff", fontWeight: "bold" }}>操作</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {sortedData.map((result) => (
-                            <TableRow key={result.songId}>
-                                <TableCell>
+                            <TableRow
+                                onDoubleClick={() => insertNext(result.songId)}
+                                key={result.songId}
+                                sx={{
+                                    cursor: "pointer", // 鼠标样式
+                                }}>
+
+                                <TableCell
+                                >
                                     <Avatar
                                         src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${result.picFilename}`}
                                         alt={result.title}
@@ -148,8 +213,16 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
                                         }}
                                     />
                                 </TableCell>
-                                <TableCell sx={{ color: "#fff" }}>{result.title}</TableCell>
-                                <TableCell sx={{ color: "#ccc" }}>{result.artist}</TableCell>
+                                <TableCell sx={{ color: "#fff" }}>
+                                    <Tooltip title={result.title} arrow>
+                                        <span>{truncateText(result.title, 15)}</span>
+                                    </Tooltip>
+                                </TableCell>
+                                <TableCell sx={{ color: "#ccc" }}>
+                                    <Tooltip title={result.artist} arrow>
+                                        <span>{truncateText(result.artist, 15)}</span>
+                                    </Tooltip>
+                                </TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>{result.album}</TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>{formatDuration(result.duration)}</TableCell>
                                 <TableCell>
@@ -174,10 +247,8 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
                                         onClick={(event) => handleMenuOpen(event, result)}
                                         sx={{ color: "#fff" }}
                                     >
-
                                         <MoreVert />
                                     </IconButton>
-
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -186,27 +257,20 @@ export default function SongListShow({ SongData,playListID,onReFetch }) {
             </TableContainer>
 
             {/* 操作菜单 */}
-            {currentSong ? (<Menu
-                anchorEl={menuAnchor}
-                open={Boolean(menuAnchor)}
-                onClose={handleMenuClose}
-            >
-                <MenuItem onClick={() => handleOpenAddToPlaylistDialog(currentSong.songId)}>
-                    <PlaylistAdd sx={{ marginRight: 1 }} /> 添加到歌单
-                </MenuItem>
-                <MenuItem
-                    onClick={() =>
-                        userLikes.includes(currentSong.songId)
-                            ? unlikeSong(currentSong.songId)
-                            : likeSong(currentSong.songId)
-                    }
+            {currentSong ? (
+                <Menu
+                    anchorEl={menuAnchor}
+                    open={Boolean(menuAnchor)}
+                    onClose={handleMenuClose}
                 >
-
-                </MenuItem>
-                <MenuItem onClick={() => handleOpenRemoveFromPlaylistDialog(currentSong.songId)}>
-                    <Delete sx={{ marginRight: 1 }} /> 删除歌曲
-                </MenuItem>
-            </Menu>) : null}
+                    <MenuItem onClick={() => handleOpenAddToPlaylistDialog(currentSong.songId)}>
+                        <PlaylistAdd sx={{ marginRight: 1 }} /> 添加到歌单
+                    </MenuItem>
+                    <MenuItem onClick={() => handleOpenRemoveFromPlaylistDialog(currentSong.songId)}>
+                        <Delete sx={{ marginRight: 1 }} /> 删除歌曲
+                    </MenuItem>
+                </Menu>
+            ) : null}
         </>
     );
 }
