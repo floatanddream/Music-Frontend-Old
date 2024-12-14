@@ -15,6 +15,7 @@ import {
 import { useAlert } from "../../WebMisc/AlertProvider"; // 使用你的提示功能
 import { useUser } from "../../WebMisc/UserProvider"; // 假设这里的 useUser 是上下文提供的 Hook
 import { Settings } from "../../WebMisc/Setting";
+import axios from 'axios';
 function AddToPlaylistDialog({ open, onClose, songID }) {
   const { showAlert } = useAlert(); // 使用全局提示
   const { user } = useUser(); // 获取用户信息（包括歌单数据）
@@ -28,32 +29,30 @@ function AddToPlaylistDialog({ open, onClose, songID }) {
       setLoading(true); // 数据加载中
     }
   }, [user]);
+// 添加歌曲到歌单
+const handleAddSong = (playlistId) => {
+  const authToken = localStorage.getItem("authToken");
+  const url = `http://${Settings.Server_Host}:7777/api/playlists/addSong?playlistId=${playlistId}&songId=${songID}`;
 
-  // 添加歌曲到歌单
-  const handleAddSong = (playlistId) => {
-    fetch(
-      `http://${Settings.Server_Host}:7777/api/playlists/addSong?playlistId=${playlistId}&songId=${songID}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `${localStorage.getItem("authToken")}`,
-        },
-      }
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success) {
-          showAlert("success", data.data || "添加成功！");
-          onClose(); // 关闭对话框
-        } else {
-          showAlert("error", "添加失败！"+data.errorMsg);
-        }
-      })
-      .catch(() => {
-        showAlert("error", "无法连接到服务器，请稍后重试。");
-      });
-  };
+  axios.post(url, null, {
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: authToken,
+    },
+  })
+  .then(response => {
+    const data = response.data;
+    if (data.success) {
+      showAlert("success", data.data || "添加成功！");
+      onClose(); // 关闭对话框
+    } else {
+      showAlert("error", "添加失败！" + data.errorMsg);
+    }
+  })
+  .catch(error => {
+    showAlert("error", "无法连接到服务器，请稍后重试。");
+  });
+};
 
   return (
     <Dialog open={true} onClose={onClose} fullWidth maxWidth="sm">

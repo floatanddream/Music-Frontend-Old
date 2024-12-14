@@ -14,7 +14,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePlayer } from "../WebMisc/PlayerProvider";
 import { Settings } from "../WebMisc/Setting";
 import formatDuration from "../Utils/formatDuration";
-
+import { useDialog } from "../WebMisc/DialogProvider";
+import AddToPlaylistDialog from "./Playlist/AddToPlaylistDialog";
 function PlaylistDrawer({ isOpen, toggleDrawer }) {
     const {
         state: { playlist, currentSongId },
@@ -28,6 +29,18 @@ function PlaylistDrawer({ isOpen, toggleDrawer }) {
     const [visibleSongs, setVisibleSongs] = useState([]); // 当前可见的歌曲
     const [currentOffset, setCurrentOffset] = useState(0); // 当前加载偏移量
     const pageSize = 10; // 每次加载的歌曲数量
+
+    const { openDialog, closeDialog } = useDialog();
+    //添加歌曲到播放列表对话框
+    const handleOpenDialog = (song) => {
+        openDialog(
+          <AddToPlaylistDialog
+            songID={song}
+            onClose={closeDialog}
+          />
+        );
+      };
+
 
     // 初始化渲染前10首歌
     useEffect(() => {
@@ -227,7 +240,7 @@ function PlaylistDrawer({ isOpen, toggleDrawer }) {
                                         <IconButton edge="end" aria-label="delete" onClick={() => deleteSong(song.songId)}>
                                             <Delete sx={{ color: "#fff" }} />
                                         </IconButton>
-                                        <IconButton edge="end" aria-label="insert-next" onClick={() => insertNext(song.songId)}>
+                                        <IconButton edge="end" aria-label="insert-next" onClick={() => handleOpenDialog(song.songId)}>
                                             <PlaylistAdd sx={{ color: "#fff" }} />
                                         </IconButton>
                                     </Box>

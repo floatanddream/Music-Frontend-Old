@@ -26,7 +26,7 @@ function PlaylistPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const playlistId = searchParams.get("id");
-
+  const [reFetch, setReFetch] = useState(1);
   const [loading, setLoading] = useState(true); // 加载状态
   const [playlistData, setPlaylistData] = useState(null); // 歌单数据
   const [error, setError] = useState(null); // 错误信息
@@ -54,8 +54,8 @@ function PlaylistPage() {
         setError("无法连接到服务器，请稍后重试。");
       })
       .finally(() => setLoading(false));
-  }, [playlistId]);
-
+  }, [playlistId,reFetch]);
+  
   if (loading) {
     return (
       <Box
@@ -97,6 +97,10 @@ function PlaylistPage() {
   }
 
   const { playlist, songs } = playlistData;
+
+  const handleReFetch = () => {
+    setReFetch(reFetch + 1);
+  }
 
   return (
     <>
@@ -227,7 +231,7 @@ function PlaylistPage() {
       </Typography>
       {songs.length > 0 ? (
         <List sx={{ padding: 0 }}>
-          <SongListShow SongData={songs} />
+          <SongListShow SongData={songs} playListID={playlistId} onReFetch={handleReFetch} />
         </List>
       ) : (
         <Typography
