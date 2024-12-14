@@ -111,7 +111,7 @@ export default function SideBar() {
                                     key={playlist.playlistId}
                                     button
                                     component={Link}
-                                    to={`/playlist/${playlist.playlistId}`}
+                                    to={`/playlist?id=${playlist.playlistId}`}
                                     sx={{ pl: 4 }}
                                 >
                                     <ListItemIcon>

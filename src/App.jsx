@@ -11,7 +11,7 @@ import HomePage from './MainPages/HomePages/HomePage';
 import { PlayerProvider } from './WebMisc/PlayerProvider';
 import SearchResultsPage from './MainPages/SearchPage/SearchResultsPage';
 import MyFavoriteSongs from './MainPages/My-Love/MyFavoriteSongs';
-
+import PlaylistPage from './MainPages/Playlist/PlaylistPage';
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
 }
@@ -38,11 +38,17 @@ function App() {
                 <Route path="/" element={<MainPages />}>
                   {/* 子路由 */}
                   <Route index element={<HomePage />} />
-                  {/* <Route path="popular" element={<PopularPage />} /> */}
+                  {/* 我喜欢的歌曲 */}
                   <Route path="my-love" element={<MyFavoriteSongs />} />
+                  {/* 搜索页面 */}
                   <Route
                     path="/search"
                     element={<SearchResultsPage />}
+                  />
+                  {/* 歌单页面 */}
+                  <Route 
+                    path='/playlist'
+                    element={<PlaylistPage/>}
                   />
                 </Route>
               </Routes>
