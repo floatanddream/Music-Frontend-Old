@@ -12,6 +12,8 @@ import { PlayerProvider } from './WebMisc/PlayerProvider';
 import SearchResultsPage from './MainPages/SearchPage/SearchResultsPage';
 import MyFavoriteSongs from './MainPages/My-Love/MyFavoriteSongs';
 import PlaylistPage from './MainPages/Playlist/PlaylistPage';
+import { Dialog } from '@mui/material';
+import { DialogProvider } from './WebMisc/DialogProvider';
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
 }
@@ -28,8 +30,10 @@ function App() {
     <>
 
       <AlertProvider>
+      
         <PlayerProvider>
           <UserProvider>
+          <DialogProvider>
             {/* 背景模块 */}
             <Background></Background>
             <Router>
@@ -58,9 +62,10 @@ function App() {
             {/* <UserInfoModal isOpen={isOpenUserInfoModal} onClose={() => { setIsOpenUserInfoModal(false) }} userId={209} /> */}
 
 
-
+            </DialogProvider>
           </UserProvider>
         </PlayerProvider>
+        
       </AlertProvider>
 
 

@@ -17,8 +17,11 @@ import formatDuration from "../../Utils/formatDuration";
 import { Favorite, FavoriteBorder, PlaylistAdd } from "@mui/icons-material";
 import { useUser } from "../../WebMisc/UserProvider";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
-
+import AddToPlaylistDialog from "../Playlist/AddToPlaylistDialog";
+import { useDialog } from "../../WebMisc/DialogProvider";
 export default function SongListShow({ SongData }) {
+    
+
     if(!SongData) return null;
     const { insertNext } = usePlayer();
     const { likeSong, unlikeSong, userLikes } = useUser();
@@ -28,6 +31,17 @@ export default function SongListShow({ SongData }) {
         field: "title", // 默认排序字段
         direction: "asc", // 默认升序
     });
+    const { openDialog, closeDialog } = useDialog();
+    //添加歌曲到播放列表对话框
+    const handleOpenDialog = (song) => {
+        openDialog(
+          <AddToPlaylistDialog
+            songID={song}
+            onClose={closeDialog}
+          />
+        );
+      };
+
 
     // 排序逻辑
     const sortedData = [...SongData].sort((a, b) => {
@@ -49,6 +63,7 @@ export default function SongListShow({ SongData }) {
     };
 
     return (
+        <>
         <TableContainer
             component={Paper}
             sx={{
@@ -254,7 +269,7 @@ export default function SongListShow({ SongData }) {
                             {/* 操作 */}
                             <TableCell>
                                 <IconButton
-                                    onClick={() => insertNext(result.songId)}
+                                    onClick={() => handleOpenDialog(result.songId)}
                                     sx={{
                                         color: "#fff",
                                         transition: "transform 0.3s",
@@ -288,5 +303,7 @@ export default function SongListShow({ SongData }) {
                 </TableBody>
             </Table>
         </TableContainer>
+
+        </>
     );
 }
