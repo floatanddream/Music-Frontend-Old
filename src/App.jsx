@@ -14,6 +14,7 @@ import MyFavoriteSongs from './MainPages/My-Love/MyFavoriteSongs';
 import PlaylistPage from './MainPages/Playlist/PlaylistPage';
 import { Dialog } from '@mui/material';
 import { DialogProvider } from './WebMisc/DialogProvider';
+import MyPlayHistory from './MainPages/songHistory/MyPlayHistory';
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
 }
@@ -30,9 +31,9 @@ function App() {
     <>
 
       <AlertProvider>
-      
+      <UserProvider>
         <PlayerProvider>
-          <UserProvider>
+          
           <DialogProvider>
             {/* 背景模块 */}
             <Background></Background>
@@ -54,6 +55,8 @@ function App() {
                     path='/playlist'
                     element={<PlaylistPage/>}
                   />
+                  {/* 历史页面 */}
+                  <Route path="/history" element={<MyPlayHistory />} />
                 </Route>
               </Routes>
             </Router>
@@ -63,9 +66,9 @@ function App() {
 
 
             </DialogProvider>
-          </UserProvider>
+          
         </PlayerProvider>
-        
+        </UserProvider>
       </AlertProvider>
 
 

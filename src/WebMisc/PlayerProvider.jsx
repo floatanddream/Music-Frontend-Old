@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Settings } from './Setting';
 import { useAlert } from './AlertProvider';
 import axios from 'axios';
-
+import { useUser } from './UserProvider';
 const PlayerContext = createContext();
 
 
@@ -35,6 +35,7 @@ const fetchSongDetails = async (songId, showAlert) => {
 
 // 播放器的 Provider
 export const PlayerProvider = ({ children }) => {
+  const {addSongToHistory} = useUser();
   const { showAlert } = useAlert();
   const [playlistDetails, setPlaylistDetails] = useState([]);
   const [state, setState] = useState({
@@ -169,6 +170,7 @@ const deleteSong = (songId) => {
   };
 
   const play = async (songId) => {
+    addSongToHistory(songId);
     if (state.currentSongId === songId && audioRef.current && audioRef.current.paused) {
       audioRef.current.play();
       setState((prevState) => ({ ...prevState, isPlaying: true }));
@@ -177,6 +179,7 @@ const deleteSong = (songId) => {
 
     try {
       const songDetails = await fetchSongDetails(songId, showAlert);
+      
       if (!songDetails) return;
 
       setState((prevState) => ({
@@ -189,6 +192,7 @@ const deleteSong = (songId) => {
         isPlaying: true,
         duration:songDetails.duration,
       }));
+      
 
       if (audioRef.current) {
         audioRef.current.src = songDetails.songUrl;

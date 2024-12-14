@@ -6,7 +6,7 @@ import "./CSS/SideBar.css"
 
 import { Settings } from "../WebMisc/Setting";
 import { List, ListItem, ListItemText, ListItemIcon, Collapse, Drawer, Avatar, Box, Typography } from "@mui/material";
-import { ExpandLess, ExpandMore, Home, Star, PlaylistAdd } from "@mui/icons-material";
+import { ExpandLess, ExpandMore, Home, Star, PlaylistAdd, History } from "@mui/icons-material";
 
 
 export default function SideBar() {
@@ -83,13 +83,7 @@ export default function SideBar() {
                         <ListItemText primary="首页" />
                     </ListItem>
 
-                    {/* 精选 */}
-                    <ListItem button component={Link} to="/featured">
-                        <ListItemIcon>
-                            <Star sx={{ color: "white" }} />
-                        </ListItemIcon>
-                        <ListItemText primary="精选" />
-                    </ListItem>
+                    
 
                     {/* 我的 */}
                     <ListItem button component={Link} to="/my-love">
@@ -97,6 +91,14 @@ export default function SideBar() {
                             <PlaylistAdd sx={{ color: "white" }} bu />
                         </ListItemIcon>
                         <ListItemText primary="我喜欢的歌" />
+                    </ListItem>
+
+                    {/* 播放历史 */}
+                    <ListItem button component={Link} to="/history">
+                        <ListItemIcon>
+                            <History sx={{ color: "white" }} />
+                        </ListItemIcon>
+                        <ListItemText primary="我的历史" />
                     </ListItem>
 
                     {/* 创建的歌单 */}

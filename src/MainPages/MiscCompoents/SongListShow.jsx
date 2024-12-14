@@ -215,15 +215,19 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
                                 </TableCell>
                                 <TableCell sx={{ color: "#fff" }}>
                                     <Tooltip title={result.title} arrow>
-                                        <span>{truncateText(result.title, 15)}</span>
+                                        <span>{truncateText(result.title, 30)}</span>
                                     </Tooltip>
                                 </TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>
                                     <Tooltip title={result.artist} arrow>
-                                        <span>{truncateText(result.artist, 15)}</span>
+                                        <span>{truncateText(result.artist, 30)}</span>
                                     </Tooltip>
                                 </TableCell>
-                                <TableCell sx={{ color: "#ccc" }}>{result.album}</TableCell>
+                                <TableCell sx={{ color: "#ccc" }}>
+                                    <Tooltip title={result.album} arrow>
+                                        <span>{truncateText(result.album, 20)}</span>
+                                    </Tooltip>
+                                </TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>{formatDuration(result.duration)}</TableCell>
                                 <TableCell>
                                     <Button
