@@ -17,7 +17,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import SongListShow from "../MiscCompoents/SongListShow";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { Settings } from "../../WebMisc/Setting";
-import { PlayArrow } from "@mui/icons-material";
+import { EditNote, PlayArrow } from "@mui/icons-material";
 import { useAlert } from "../../WebMisc/AlertProvider";
 
 function PlaylistPage() {
@@ -139,6 +139,9 @@ function PlaylistPage() {
             sx={{ color: "#fff", fontWeight: "bold", marginBottom: 1 }}
           >
             {playlist.name}
+            <IconButton onClick={()=>navigate(`/playlist/edit?id=${playlistId}`)}>
+            <EditNote sx={{color:"white"}}></EditNote>
+            </IconButton>
           </Typography>
           <Typography
             variant="subtitle1"
