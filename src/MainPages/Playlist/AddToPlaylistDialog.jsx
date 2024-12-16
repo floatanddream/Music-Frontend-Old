@@ -16,10 +16,16 @@ import { useAlert } from "../../WebMisc/AlertProvider"; // 使用你的提示功
 import { useUser } from "../../WebMisc/UserProvider"; // 假设这里的 useUser 是上下文提供的 Hook
 import { Settings } from "../../WebMisc/Setting";
 import axios from 'axios';
+import { Add } from "@mui/icons-material";
+import { useDialog } from "../../WebMisc/DialogProvider";
+import CreatePlaylistDialog from "./CreatePlaylistDialog";
 function AddToPlaylistDialog({ open, onClose, songID }) {
   const { showAlert } = useAlert(); // 使用全局提示
   const { user } = useUser(); // 获取用户信息（包括歌单数据）
   const [loading, setLoading] = useState(true); // 加载状态
+  const { openDialog, closeDialog } = useDialog();
+
+
 
   // 模拟数据加载
   useEffect(() => {
@@ -29,30 +35,36 @@ function AddToPlaylistDialog({ open, onClose, songID }) {
       setLoading(true); // 数据加载中
     }
   }, [user]);
-// 添加歌曲到歌单
-const handleAddSong = (playlistId) => {
-  const authToken = localStorage.getItem("authToken");
-  const url = `http://${Settings.Server_Host}:7777/api/playlists/addSong?playlistId=${playlistId}&songId=${songID}`;
+  // 添加歌曲到歌单
+  const handleAddSong = (playlistId) => {
+    const authToken = localStorage.getItem("authToken");
+    const url = `http://${Settings.Server_Host}:7777/api/playlists/addSong?playlistId=${playlistId}&songId=${songID}`;
 
-  axios.post(url, null, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: authToken,
-    },
-  })
-  .then(response => {
-    const data = response.data;
-    if (data.success) {
-      showAlert("success", data.data || "添加成功！");
-      onClose(); // 关闭对话框
-    } else {
-      showAlert("error", "添加失败！" + data.errorMsg);
-    }
-  })
-  .catch(error => {
-    showAlert("error", "无法连接到服务器，请稍后重试。");
-  });
-};
+    axios.post(url, null, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: authToken,
+      },
+    })
+      .then(response => {
+        const data = response.data;
+        if (data.success) {
+          showAlert("success", data.data || "添加成功！");
+          onClose(); // 关闭对话框
+        } else {
+          showAlert("error", "添加失败！" + data.errorMsg);
+        }
+      })
+      .catch(error => {
+        showAlert("error", "无法连接到服务器，请稍后重试。");
+      });
+  };
+
+  const handleOpenCreatePlaylistDialog = () => {
+    openDialog(
+      <CreatePlaylistDialog onClose={closeDialog} />
+    );
+  };
 
   return (
     <Dialog open={true} onClose={onClose} fullWidth maxWidth="sm">
@@ -64,6 +76,16 @@ const handleAddSong = (playlistId) => {
           </div>
         ) : user?.createdPlaylists?.length > 0 ? (
           <List>
+            <ListItem
+              onClick={() => handleOpenCreatePlaylistDialog()}
+              button
+              key={'created'}
+            >
+              <Avatar sx={{ marginRight: 2, bgcolor: 'primary.main' }}>
+                <Add />
+              </Avatar>
+              创建新歌单
+            </ListItem>
             {user?.createdPlaylists.map((playlist) => (
               <ListItem
                 button

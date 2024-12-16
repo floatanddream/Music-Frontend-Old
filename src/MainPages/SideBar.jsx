@@ -6,13 +6,21 @@ import "./CSS/SideBar.css"
 
 import { Settings } from "../WebMisc/Setting";
 import { List, ListItem, ListItemText, ListItemIcon, Collapse, Drawer, Avatar, Box, Typography } from "@mui/material";
-import { ExpandLess, ExpandMore, Home, Star, PlaylistAdd, History } from "@mui/icons-material";
-
-
+import { ExpandLess, ExpandMore, Home, Star, PlaylistAdd, History, Add } from "@mui/icons-material";
+import { useDialog } from "../WebMisc/DialogProvider";
+import CreatePlaylistDialog from "./Playlist/CreatePlaylistDialog";
 export default function SideBar() {
     const { user } = useUser();
     const [isCreatedExpanded, setCreatedExpanded] = useState(false);
     const [isCollectedExpanded, setCollectedExpanded] = useState(false);
+    const { openDialog, closeDialog } = useDialog();
+
+
+    const handleOpenCreatePlaylistDialog = () => {
+        openDialog(
+            <CreatePlaylistDialog onClose={closeDialog} />
+        );
+    };
 
     // 如果用户数据加载失败或为空
     if (!user) {
@@ -83,7 +91,7 @@ export default function SideBar() {
                         <ListItemText primary="首页" />
                     </ListItem>
 
-                    
+
 
                     {/* 我的 */}
                     <ListItem button component={Link} to="/my-love">
@@ -108,6 +116,25 @@ export default function SideBar() {
                     </ListItem>
                     <Collapse in={isCreatedExpanded} timeout="auto" unmountOnExit>
                         <List component="div" disablePadding>
+                            {/* 创建新歌单 */}
+                            <ListItem
+                                button
+                                onClick={() => handleOpenCreatePlaylistDialog()}
+                                key={'Create'}
+
+                                sx={{ pl: 4,cursor:"pointer" }}
+
+                            >
+                                <ListItemIcon>
+                                    <Avatar
+                                        sx={{ width: 30, height: 30, bgcolor: 'primary.main' }}
+                                    >
+                                        <Add></Add>
+                                    </Avatar>
+                                </ListItemIcon>
+                                <ListItemText primary='创建新歌单' />
+                            </ListItem>
+                            {/* 用户已有歌单 */}
                             {user.createdPlaylists.map((playlist) => (
                                 <ListItem
                                     key={playlist.playlistId}
