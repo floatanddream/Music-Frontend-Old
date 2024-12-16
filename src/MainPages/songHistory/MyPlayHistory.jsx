@@ -56,7 +56,7 @@ function MyPlayHistory() {
           }}
         >
           <Typography variant="h5" sx={{ color: "#fff", fontWeight: "bold", marginBottom: 1 }}>
-            播放历史
+            {user?.userInfo?.username}的播放历史
           </Typography>
 
         </Box>

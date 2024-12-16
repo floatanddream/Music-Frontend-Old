@@ -174,7 +174,7 @@ export const UserProvider = ({ children }) => {
   };
 
   const addSongToHistory = (songId) => {
-    console.log("添加播放历史: ", songId);
+    // console.log("添加播放历史: ", songId);
     setSongHistory((prevHistory) => {
       // 移除重复的 id
       const filteredHistory = prevHistory.filter((id) => id !== songId);
