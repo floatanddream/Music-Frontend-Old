@@ -19,10 +19,17 @@ import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { Settings } from "../../WebMisc/Setting";
 import { EditNote, PlayArrow } from "@mui/icons-material";
 import { useAlert } from "../../WebMisc/AlertProvider";
+import { useUser } from "../../WebMisc/UserProvider";
+
+
+
+
+
 
 function PlaylistPage() {
   const { showAlert } = useAlert();
   const { addIdsToPlaylist } = usePlayer();
+  const { userCreatedPlaylists } = useUser();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const playlistId = searchParams.get("id");
@@ -30,6 +37,7 @@ function PlaylistPage() {
   const [loading, setLoading] = useState(true); // 加载状态
   const [playlistData, setPlaylistData] = useState(null); // 歌单数据
   const [error, setError] = useState(null); // 错误信息
+  const [isEditAble, setIsEditAble] = useState(false); // 是否可编辑
 
   const [dialogOpen, setDialogOpen] = useState(false); // 控制 Dialog 状态
 
@@ -54,8 +62,17 @@ function PlaylistPage() {
         setError("无法连接到服务器，请稍后重试。");
       })
       .finally(() => setLoading(false));
-  }, [playlistId,reFetch]);
-  
+  }, [playlistId, reFetch]);
+
+
+
+  useEffect(() => {
+    if (userCreatedPlaylists) {
+      userCreatedPlaylists.some((playlist) => playlist === Number(playlistId)) ? setIsEditAble(true) : setIsEditAble(false)
+    }
+ },[userCreatedPlaylists,playlistId])
+
+
   if (loading) {
     return (
       <Box
@@ -139,9 +156,12 @@ function PlaylistPage() {
             sx={{ color: "#fff", fontWeight: "bold", marginBottom: 1 }}
           >
             {playlist.name}
-            <IconButton onClick={()=>navigate(`/playlist/edit?id=${playlistId}`)}>
-            <EditNote sx={{color:"white"}}></EditNote>
-            </IconButton>
+            {/* 检查userCreatedPlaylists是否与playlistId重复 */}
+            {isEditAble ? (
+              <IconButton onClick={() => navigate(`/playlist/edit?id=${playlistId}`)}>
+                <EditNote sx={{ color: "white" }}></EditNote>
+              </IconButton>) : null }
+
           </Typography>
           <Typography
             variant="subtitle1"
@@ -158,7 +178,7 @@ function PlaylistPage() {
 
           {/* 描述部分 */}
           <Typography
-          // variant="caption"
+            // variant="caption"
             sx={{
               maxWidth: 300, // 限制最大宽度
               paddingBottom: 1,
@@ -247,20 +267,20 @@ function PlaylistPage() {
 
       {/* Dialog 用于显示完整描述 */}
       {/* Dialog 用于显示完整描述 */}
-<Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
-  <DialogTitle>歌单描述</DialogTitle>
-  <DialogContent>
-    <Typography
-      sx={{
-        whiteSpace: "pre-wrap", // 保持换行符并允许自动换行
-        wordWrap: "break-word", // 防止长单词溢出
-        overflowWrap: "break-word", // 避免超长单词超出容器
-      }}
-    >
-      {playlist.description}
-    </Typography>
-  </DialogContent>
-</Dialog>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
+        <DialogTitle>歌单描述</DialogTitle>
+        <DialogContent>
+          <Typography
+            sx={{
+              whiteSpace: "pre-wrap", // 保持换行符并允许自动换行
+              wordWrap: "break-word", // 防止长单词溢出
+              overflowWrap: "break-word", // 避免超长单词超出容器
+            }}
+          >
+            {playlist.description}
+          </Typography>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

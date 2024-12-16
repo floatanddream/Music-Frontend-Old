@@ -11,11 +11,12 @@ import axios from "axios"; // 直接引入 Axios
 import { useSearchParams,useNavigate } from "react-router-dom"; // 用于获取 URL 参数
 import { Settings } from "../../WebMisc/Setting";
 import { useAlert } from "../../WebMisc/AlertProvider";
+import { useUser } from "../../WebMisc/UserProvider";
 
 const PlaylistEdit = () => {
     const [searchParams] = useSearchParams(); // 获取 URL 中的参数
     const playlistId = searchParams.get("id"); // 获取 id 参数
-
+    
     const [loading, setLoading] = useState(true);
     const [playlist, setPlaylist] = useState(null);
     const [name, setName] = useState("");
@@ -24,6 +25,7 @@ const PlaylistEdit = () => {
     const [previewUrl, setPreviewUrl] = useState(null);
     const { showAlert } = useAlert(); // 使用 showAlert 方法
       const navigate = useNavigate();
+    const {updateUser} = useUser();
 
     useEffect(() => {
         if (!playlistId) {
@@ -80,6 +82,7 @@ const PlaylistEdit = () => {
                 }
             );
             showAlert("success", "封面上传成功！");
+            updateUser();
         } catch (err) {
             console.error("Error uploading cover:", err);
             showAlert("error", "封面上传失败！");
@@ -104,6 +107,7 @@ const PlaylistEdit = () => {
             );
             if (response.data.success) {
                 showAlert("success", "歌单信息更新成功！");
+                updateUser();
             } else {
                 showAlert("error", "歌单信息更新失败！");
             }

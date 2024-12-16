@@ -27,6 +27,7 @@ export const UserProvider = ({ children }) => {
     if (loggedInUser) {
       setUser(JSON.parse(loggedInUser));
     }
+    
   }, []);
 
  
