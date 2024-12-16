@@ -154,6 +154,7 @@ function PlaylistDrawer({ isOpen, toggleDrawer }) {
                         >
                             {visibleSongs.map((song) => (
                                 <ListItem
+                                onDoubleClick={() => play(song.songId)}
                                     className={currentSongId === song.songId ? "active" : ""}
                                     key={song.songId}
                                     sx={{
