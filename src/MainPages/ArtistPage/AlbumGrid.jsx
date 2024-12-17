@@ -7,15 +7,16 @@ import {
     Dialog,
     DialogTitle,
     DialogContent,
-    Grid,
 } from "@mui/material";
-
+import Masonry from "@mui/lab/Masonry"; // 导入 Masonry
 import { Settings } from "../../WebMisc/Setting";
+import {  useNavigate} from "react-router-dom";
 
 // 专辑展示组件
 const AlbumGrid = ({ albums }) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [selectedDescription, setSelectedDescription] = useState("");
+    const navigate = useNavigate();
 
     const handleOpenDescription = (description) => {
         setSelectedDescription(description);
@@ -24,10 +25,12 @@ const AlbumGrid = ({ albums }) => {
 
     return (
         <>
-            <Grid container spacing={3}>
-                {albums.map((album) => (
-                    <Grid item xs={12} sm={6} md={4} key={album.albumId}>
+            {/* Masonry 瀑布流布局 */}
+            <Box sx={{ padding: 2 }}>
+                <Masonry columns={{ xs: 1, sm: 2, md: 3, lg: 4 }} spacing={3}>
+                    {albums.map((album) => (
                         <Box
+                            key={album.albumId}
                             sx={{
                                 backgroundColor: "#1a1a1a",
                                 borderRadius: "8px",
@@ -40,10 +43,11 @@ const AlbumGrid = ({ albums }) => {
                                 },
                             }}
                         >
+                            {/* 专辑封面 */}
                             <Avatar
                                 sx={{
-                                    width: 150,
-                                    height: 150,
+                                    width: "100%",
+                                    height: "auto",
                                     borderRadius: "8px",
                                     objectFit: "cover",
                                     boxShadow: "0 4px 6px rgba(0, 0, 0, 0.3)",
@@ -51,34 +55,53 @@ const AlbumGrid = ({ albums }) => {
                                 src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${album.picFilename}`}
                                 alt={album.albumName}
                             />
-                            <Box sx={{ marginTop: 2 }}>
+
+                            {/* 专辑信息 */}
+                            <Box button onClick={()=>navigate(`/album?id=${album.albumId}`)} sx={{ marginTop: 2 }}>
                                 <Typography variant="h6" sx={{ color: "#fff", fontWeight: "bold" }}>
                                     {album.albumName}
                                 </Typography>
                                 <Typography variant="body2" sx={{ color: "#bbb" }}>
                                     {album.albumArtist}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: "#888", marginBottom: 1 }}>
+                                <Typography variant="caption" sx={{ color: "#888" }}>
                                     发布日期: {new Date(album.releaseDate).toLocaleDateString()}
                                 </Typography>
                                 <Typography
                                     variant="body2"
                                     sx={{
                                         color: "#ccc",
-                                        maxHeight: 50,
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
+                                        position: "relative", // 相对定位
+                                        maxHeight: 100, // 限制描述高度
+                                        overflow: "hidden", // 隐藏溢出内容
+                                        "&::after": {
+                                            content: '""',
+                                            position: "absolute",
+                                            bottom: 0,
+                                            left: 0,
+                                            width: "100%",
+                                            height: "2rem",
+                                            background: "linear-gradient(to bottom, rgba(26, 26, 26, 0), rgba(26, 26, 26, 1))",
+                                        },
                                     }}
                                 >
                                     {album.description ? (
                                         <>
                                             {album.description.length > 50 ? (
                                                 <>
-                                                    {album.description.slice(0, 50)}...
+                                                    {album.description}
                                                     <Button
                                                         variant="text"
                                                         size="small"
-                                                        sx={{ color: "#1db954", textTransform: "none" }}
+                                                        sx={{
+                                                            position: "absolute",
+                                                            bottom: "0.2rem",
+                                                            right: 0,
+                                                            color: "#1db954",
+                                                            textTransform: "none",
+                                                            backgroundColor: "rgba(26, 26, 26, 0.3)",
+                                                            zIndex: 2, // 确保按钮位于顶层
+                                                        }}
                                                         onClick={() => handleOpenDescription(album.description)}
                                                     >
                                                         详细
@@ -92,16 +115,24 @@ const AlbumGrid = ({ albums }) => {
                                         "暂无专辑描述"
                                     )}
                                 </Typography>
+
                             </Box>
                         </Box>
-                    </Grid>
-                ))}
-            </Grid>
+                    ))}
+                </Masonry>
+            </Box>
 
+            {/* 描述 Dialog */}
             <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
                 <DialogTitle>专辑描述</DialogTitle>
                 <DialogContent>
-                    <Typography sx={{ whiteSpace: "pre-wrap", wordWrap: "break-word", overflowWrap: "break-word" }}>
+                    <Typography
+                        sx={{
+                            whiteSpace: "pre-wrap",
+                            wordWrap: "break-word",
+                            overflowWrap: "break-word",
+                        }}
+                    >
                         {selectedDescription}
                     </Typography>
                 </DialogContent>
@@ -109,4 +140,5 @@ const AlbumGrid = ({ albums }) => {
         </>
     );
 };
+
 export default AlbumGrid;

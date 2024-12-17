@@ -19,7 +19,7 @@ import SongListShow from "../MiscCompoents/SongListShow";
 import { Settings } from "../../WebMisc/Setting";
 import AlbumGrid from "./AlbumGrid";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
-
+import { useAlert } from "../../WebMisc/AlertProvider";
 
 // ArtistPage 页面
 const ArtistPage = () => {
@@ -33,19 +33,22 @@ const ArtistPage = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("songs"); // 用于管理当前展示内容
     const {addIdsToPlaylist} = usePlayer();
-
+    const {showAlert} = useAlert();
+    
     // 请求数据
     useEffect(() => {
         fetch(`http://${Settings.Server_Host}:7777/api/artists/${artistId}`)
             .then((res) => res.json())
             .then((data) => {
-                if (data.data) {
+                if (data.success) {
                     setArtist(data.data.artist);
                     setSongs(data.data.songs);
                     setAlbums(data.data.albums);
+                }else {
+                    showAlert("error","获取数据失败"+ data.errorMsg+data.errorReason);
                 }
             })
-            .catch((err) => console.error("获取数据失败:", err));
+            .catch((err) =>showAlert("error","获取数据失败"+ err));
     }, [artistId]);
 
     // 切换按钮
