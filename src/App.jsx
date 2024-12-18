@@ -18,6 +18,7 @@ import MyPlayHistory from './MainPages/songHistory/MyPlayHistory';
 import PlaylistEdit from './MainPages/Playlist/PlaylistEdit';
 import ArtistPage from './MainPages/ArtistPage/ArtistPage';
 import AlbumDetailPage from './MainPages/AlbumPage/AlbumDetailPage';
+import UserProfilePage from './MainPages/UserCenter/UserProfilePage';
 function PopularPage() {
   return <h1>热门音乐榜单</h1>;
 }
@@ -69,6 +70,8 @@ function App() {
                   <Route path='/artist' element={<ArtistPage/>} />
                   {/* 专辑页面 */}
                   <Route path='/album' element={<AlbumDetailPage/>} />
+                  {/* 用户页面 */}
+                  <Route path="/userprofile" element={<UserProfilePage />} />
 
                 </Route>
               </Routes>

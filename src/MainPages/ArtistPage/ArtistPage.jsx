@@ -18,7 +18,7 @@ import { EditNote, PlayArrow } from "@mui/icons-material";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SongListShow from "../MiscCompoents/SongListShow";
 import { Settings } from "../../WebMisc/Setting";
-import AlbumGrid from "./AlbumGrid";
+import AlbumGrid from "../MiscCompoents/AlbumGrid";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { useAlert } from "../../WebMisc/AlertProvider";
 import axios from "axios";
