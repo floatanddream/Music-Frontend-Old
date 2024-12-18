@@ -29,8 +29,10 @@ import { usePlayer } from "../../WebMisc/PlayerProvider";
 import AddToPlaylistDialog from "../Playlist/AddToPlaylistDialog";
 import { useDialog } from "../../WebMisc/DialogProvider";
 import RemoveFromPlaylistDialog from "../Playlist/RemoveFromPlaylistDialog";
+import { useNavigate } from "react-router-dom";
 
 export default function SongListShow({ SongData, playListID, onReFetch }) {
+    const navigate = useNavigate();
     if (!SongData) return null;
 
     const { insertNext } = usePlayer();
@@ -101,8 +103,98 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
         setCurrentSong(null);
     };
 
-    const truncateText = (text, limit) => {
-        return text.length > limit ? `${text.slice(0, limit)}...` : text;
+    // truncateText 函数：限制单个歌手名称字符数
+const truncateText = (text, maxLength) => {
+    if (text.length > maxLength) {
+        return text.substring(0, maxLength) + "...";
+    }
+    return text;
+};
+
+const renderArtists = (artists, maxTotalLength = 30) => {
+    let totalLength = 0; // 当前累计长度
+    let displayedArtists = []; // 显示的歌手数组
+    let isTruncated = false; // 是否已被截断
+
+    for (let i = 0; i < artists.length; i++) {
+        const artist = artists[i];
+        const artistName = artist.artistName;
+
+
+        // 如果加上当前歌手的名字长度会超过限制
+        if (totalLength + artistName.length > maxTotalLength) {
+            const remainingLength = maxTotalLength - totalLength;
+
+            // 如果还有剩余长度，用 `truncateText` 截断当前歌手名
+            if (remainingLength > 0) {
+                displayedArtists.push(
+                    <span
+                        key={artist.artistId}
+                        onClick={() => navigate(`/artist?id=${artist.artistId}`)}
+                        style={{
+                            color: "#ccc",
+                            textDecoration: "none",
+                            cursor: "pointer",
+                        }}
+                    >
+                        {truncateText(artistName, remainingLength)}
+                    </span>
+                );
+            }
+
+            isTruncated = true; // 标记为截断
+            break; // 退出循环
+        } else {
+            // 如果名字长度在限制范围内
+            totalLength += artistName.length + 2; // 加上名字长度和分隔符的长度
+            displayedArtists.push(
+                <span
+                    key={artist.artistId}
+                    onClick={() => navigate(`/artist?id=${artist.artistId}`)}
+                    style={{
+                        color: "#ccc",
+                        textDecoration: "none",
+                        cursor: "pointer",
+                    }}
+                >
+                    {artistName}
+                </span>
+            );
+
+            // 如果不是最后一个歌手，添加分隔符 ", "
+            if (i < artists.length - 1) {
+                displayedArtists.push(" / ");
+            }
+        }
+    }
+
+    // 如果已截断，最后追加 "..."
+    if (isTruncated) {
+        displayedArtists.push("...");
+    }
+
+    // 返回带 Tooltip 的渲染结果
+    return (
+        <Tooltip title={artists.map((artist) => artist.artistName).join(" / ")} arrow>
+            <span style={{ cursor: "default" }}>{displayedArtists}</span>
+        </Tooltip>
+    );
+};
+
+    const renderAlbums = (albums) => {
+        return albums.map((album) => (
+            <Tooltip key={album.albumId} title={album.albumName} arrow>
+                <a
+                    onClick={()=>navigate(`/album?id=${album.albumId}`)}
+                    style={{
+                        color: "#ccc",
+                        textDecoration: "none",
+                    }}
+                >
+                    {truncateText(album.albumName, 15)}
+                </a>
+            </Tooltip>
+        ));
     };
 
     return (
@@ -156,25 +248,13 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
                                 sx={{ color: "#fff", fontWeight: "bold", cursor: "pointer" }}
                                 onClick={() => handleSort("artist")}
                             >
-                                <TableSortLabel
-                                    active={sortConfig.field === "artist"}
-                                    direction={sortConfig.direction}
-                                    sx={{ color: "#fff" }}
-                                >
-                                    歌手
-                                </TableSortLabel>
+                                歌手
                             </TableCell>
                             <TableCell
                                 sx={{ color: "#fff", fontWeight: "bold", cursor: "pointer" }}
                                 onClick={() => handleSort("album")}
                             >
-                                <TableSortLabel
-                                    active={sortConfig.field === "album"}
-                                    direction={sortConfig.direction}
-                                    sx={{ color: "#fff" }}
-                                >
-                                    专辑
-                                </TableSortLabel>
+                                专辑
                             </TableCell>
                             <TableCell
                                 sx={{ color: "#fff", fontWeight: "bold", cursor: "pointer" }}
@@ -198,10 +278,9 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
                                 key={result.songId}
                                 sx={{
                                     cursor: "pointer", // 鼠标样式
-                                }}>
-
-                                <TableCell
-                                >
+                                }}
+                            >
+                                <TableCell>
                                     <Avatar
                                         src={`http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${result.picFilename}`}
                                         alt={result.title}
@@ -219,16 +298,14 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
                                     </Tooltip>
                                 </TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>
-                                    <Tooltip title={result.artist} arrow>
-                                        <span>{truncateText(result.artist, 30)}</span>
-                                    </Tooltip>
+                                    {renderArtists(result.artists)}
                                 </TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>
-                                    <Tooltip title={result.album} arrow>
-                                        <span>{truncateText(result.album, 20)}</span>
-                                    </Tooltip>
+                                    {renderAlbums(result.albums)}
                                 </TableCell>
-                                <TableCell sx={{ color: "#ccc" }}>{formatDuration(result.duration)}</TableCell>
+                                <TableCell sx={{ color: "#ccc" }}>
+                                    {formatDuration(result.duration)}
+                                </TableCell>
                                 <TableCell>
                                     <Button
                                         onClick={() =>
@@ -268,11 +345,17 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
                     onClose={handleMenuClose}
                 >
                     <MenuItem onClick={() => handleOpenAddToPlaylistDialog(currentSong.songId)}>
-                        <PlaylistAdd sx={{ marginRight: 1 }} /> 添加到歌单
+                        <PlaylistAdd sx={{ marginRight: "8px" }} /> 添加到播放列表
                     </MenuItem>
-                    <MenuItem onClick={() => handleOpenRemoveFromPlaylistDialog(currentSong.songId)}>
-                        <Delete sx={{ marginRight: 1 }} /> 删除歌曲
-                    </MenuItem>
+                    {playListID && (
+                        <MenuItem
+                            onClick={() =>
+                                handleOpenRemoveFromPlaylistDialog(currentSong.songId)
+                            }
+                        >
+                            <Delete sx={{ marginRight: "8px" }} /> 从播放列表移除
+                        </MenuItem>
+                    )}
                 </Menu>
             ) : null}
         </>

@@ -12,6 +12,7 @@ import {
     DialogContent,
     ButtonGroup,
     Grid,
+    CircularProgress,
 } from "@mui/material";
 import { EditNote, PlayArrow } from "@mui/icons-material";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -20,8 +21,8 @@ import { Settings } from "../../WebMisc/Setting";
 import AlbumGrid from "./AlbumGrid";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { useAlert } from "../../WebMisc/AlertProvider";
+import axios from "axios";
 
-// ArtistPage 页面
 const ArtistPage = () => {
     const [searchParams] = useSearchParams();
     const artistId = searchParams.get("id");
@@ -30,25 +31,39 @@ const ArtistPage = () => {
     const [artist, setArtist] = useState({});
     const [songs, setSongs] = useState([]);
     const [albums, setAlbums] = useState([]);
+    const [loading, setLoading] = useState(true); // 用于加载逻辑
     const [dialogOpen, setDialogOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("songs"); // 用于管理当前展示内容
-    const {addIdsToPlaylist} = usePlayer();
-    const {showAlert} = useAlert();
-    
+    const { addIdsToPlaylist } = usePlayer();
+    const { showAlert } = useAlert();
+
     // 请求数据
     useEffect(() => {
-        fetch(`http://${Settings.Server_Host}:7777/api/artists/${artistId}`)
-            .then((res) => res.json())
-            .then((data) => {
+        const fetchArtistData = async () => {
+            setLoading(true); // 开始加载
+            try {
+                const response = await axios.get(
+                    `http://${Settings.Server_Host}:7777/api/artists/${artistId}`
+                );
+                const data = response.data;
                 if (data.success) {
                     setArtist(data.data.artist);
                     setSongs(data.data.songs);
                     setAlbums(data.data.albums);
-                }else {
-                    showAlert("error","获取数据失败"+ data.errorMsg+data.errorReason);
+                } else {
+                    showAlert(
+                        "error",
+                        "获取数据失败: " + data.errorMsg + data.errorReason
+                    );
                 }
-            })
-            .catch((err) =>showAlert("error","获取数据失败"+ err));
+            } catch (error) {
+                showAlert("error", "获取数据失败: " + error.message);
+            } finally {
+                setLoading(false); // 加载完成
+            }
+        };
+
+        fetchArtistData();
     }, [artistId]);
 
     // 切换按钮
@@ -56,24 +71,69 @@ const ArtistPage = () => {
         setActiveTab(tab);
     };
 
-
+    if (loading) {
+        // 如果正在加载，显示加载动画
+        return (
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100vh",
+                }}
+            >
+                <CircularProgress color="primary" />
+            </Box>
+        );
+    }
 
     return (
         <>
-            <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", marginBottom: 3, flexWrap: "wrap" }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    marginBottom: 3,
+                    flexWrap: "wrap",
+                }}
+            >
                 <Avatar
                     src={`http://${Settings.Server_Host}:9000/artistpicture/Artist-Pic-x1024/${artist.picFilename}`}
                     alt={artist.artistName}
-                    sx={{ width: 150, height: 150, border: "2px solid #1db954", boxShadow: "0 4px 6px rgba(0, 0, 0, 0.3)" }}
+                    sx={{
+                        width: 150,
+                        height: 150,
+                        border: "2px solid #1db954",
+                        boxShadow: "0 4px 6px rgba(0, 0, 0, 0.3)",
+                    }}
                 />
-                <Box sx={{ marginLeft: 3, flex: 1, display: "flex", flexDirection: "column" }}>
-                    <Typography variant="h5" sx={{ color: "#fff", fontWeight: "bold", marginBottom: 1 }}>
+                <Box
+                    sx={{
+                        marginLeft: 3,
+                        flex: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                    }}
+                >
+                    <Typography
+                        variant="h5"
+                        sx={{ color: "#fff", fontWeight: "bold", marginBottom: 1 }}
+                    >
                         {artist.artistName}
                     </Typography>
                     <Typography variant="caption" sx={{ color: "#bbb" }}>
                         性别: {artist.artistGender === "Male" ? "男" : "女"}
                     </Typography>
-                    <Typography sx={{ maxWidth: 300, paddingBottom: 1, borderRadius: 2, color: "#ccc", fontSize: "0.9rem" }}>
+                    <Typography
+                        sx={{
+                            maxWidth: 300,
+                            paddingBottom: 1,
+                            borderRadius: 2,
+                            color: "#ccc",
+                            fontSize: "0.9rem",
+                        }}
+                    >
                         {artist.artistDesp ? (
                             <>
                                 {artist.artistDesp.length > 50 ? (
@@ -82,7 +142,10 @@ const ArtistPage = () => {
                                         <Button
                                             variant="text"
                                             size="small"
-                                            sx={{ color: "#1db954", textTransform: "none" }}
+                                            sx={{
+                                                color: "#1db954",
+                                                textTransform: "none",
+                                            }}
                                             onClick={() => setDialogOpen(true)}
                                         >
                                             详细
@@ -121,32 +184,57 @@ const ArtistPage = () => {
                 </Box>
             </Box>
 
-            <Divider sx={{ borderColor: "rgba(255, 255, 255, 0.2)", marginBottom: 2 }} />
+            <Divider
+                sx={{
+                    borderColor: "rgba(255, 255, 255, 0.2)",
+                    marginBottom: 2,
+                }}
+            />
 
             <ButtonGroup variant="contained" aria-label="Basic button group">
                 <Button onClick={() => handleTabChange("songs")}>歌手歌曲</Button>
                 <Button onClick={() => handleTabChange("albums")}>歌手专辑</Button>
                 <Button onClick={() => handleTabChange("bio")}>歌手简介</Button>
             </ButtonGroup>
-            <br /><br />
+            <br />
+            <br />
             {/* 根据选项展示不同内容 */}
             {activeTab === "songs" && (
                 <>
-                    <Typography variant="h6" sx={{ color: "#fff", fontWeight: "bold", marginBottom: 2 }}>
+                    <Typography
+                        variant="h6"
+                        sx={{
+                            color: "#fff",
+                            fontWeight: "bold",
+                            marginBottom: 2,
+                        }}
+                    >
                         歌曲列表({songs.length})
                     </Typography>
                     {songs.length > 0 ? (
                         <List sx={{ padding: 0 }}>
-                            <SongListShow SongData={songs} playAll={addIdsToPlaylist} />
+                            <SongListShow
+                                SongData={songs}
+                                playAll={addIdsToPlaylist}
+                            />
                         </List>
                     ) : (
-                        <Typography sx={{ color: "#ccc" }}>该歌手没有歌曲信息。</Typography>
+                        <Typography sx={{ color: "#ccc" }}>
+                            该歌手没有歌曲信息。
+                        </Typography>
                     )}
                 </>
             )}
             {activeTab === "albums" && (
                 <>
-                    <Typography variant="h6" sx={{ color: "#fff", fontWeight: "bold", marginBottom: 2 }}>
+                    <Typography
+                        variant="h6"
+                        sx={{
+                            color: "#fff",
+                            fontWeight: "bold",
+                            marginBottom: 2,
+                        }}
+                    >
                         专辑列表({albums.length})
                     </Typography>
                     <AlbumGrid albums={albums} />
@@ -160,7 +248,13 @@ const ArtistPage = () => {
             <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
                 <DialogTitle>歌手描述</DialogTitle>
                 <DialogContent>
-                    <Typography sx={{ whiteSpace: "pre-wrap", wordWrap: "break-word", overflowWrap: "break-word" }}>
+                    <Typography
+                        sx={{
+                            whiteSpace: "pre-wrap",
+                            wordWrap: "break-word",
+                            overflowWrap: "break-word",
+                        }}
+                    >
                         {artist.artistDesp}
                     </Typography>
                 </DialogContent>

@@ -10,7 +10,8 @@ import {
     DialogTitle,
     DialogContent,
     IconButton,
-    ButtonGroup
+    ButtonGroup,
+    CircularProgress,
 } from "@mui/material";
 import { PlayArrow } from "@mui/icons-material";
 import { useSearchParams, Link } from "react-router-dom";
@@ -18,6 +19,7 @@ import SongListShow from "../MiscCompoents/SongListShow";
 import { Settings } from "../../WebMisc/Setting";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { useAlert } from "../../WebMisc/AlertProvider";
+import axios from "axios";
 
 const AlbumDetailPage = () => {
     const [searchParams] = useSearchParams();
@@ -25,34 +27,55 @@ const AlbumDetailPage = () => {
     const [album, setAlbum] = useState({});
     const [songs, setSongs] = useState([]);
     const [artists, setArtists] = useState([]);
+    const [loading, setLoading] = useState(true); // 加载状态
     const [dialogOpen, setDialogOpen] = useState(false);
-    const { addIdsToPlaylist } = usePlayer();
     const [activeTab, setActiveTab] = useState("songs"); // 用于管理当前展示内容
-    const {showAlert} = useAlert();
+    const { addIdsToPlaylist } = usePlayer();
+    const { showAlert } = useAlert();
 
     // 切换按钮
     const handleTabChange = (tab) => {
         setActiveTab(tab);
     };
 
-
     // 请求数据
     useEffect(() => {
-        fetch(`http://${Settings.Server_Host}:7777/api/albums/${albumId}`)
-            .then((res) => res.json())
-            .then((data) => {
+        setLoading(true); // 开始加载
+        axios
+            .get(`http://${Settings.Server_Host}:7777/api/albums/${albumId}`)
+            .then((response) => {
+                const data = response.data;
                 if (data.success) {
                     setAlbum(data.data.album);
                     setSongs(data.data.songs);
                     setArtists(data.data.artists);
+                } else {
+                    showAlert("error", "获取数据失败：" + data.errorMsg + data.errorReason);
                 }
-                else {
-                    showAlert("error","获取数据失败"+ data.errorMsg+data.errorReason);
-                }
-
             })
-            .catch((err) => showAlert("error","获取数据失败"+ err));
+            .catch((error) => {
+                showAlert("error", "获取数据失败：" + error.message);
+            })
+            .finally(() => {
+                setLoading(false); // 加载完成
+            });
     }, [albumId]);
+
+    if (loading) {
+        // 加载中显示 MUI 的 CircularProgress
+        return (
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100vh",
+                }}
+            >
+                <CircularProgress sx={{ color: "#1db954" }} />
+            </Box>
+        );
+    }
 
     return (
         <>
@@ -167,7 +190,8 @@ const AlbumDetailPage = () => {
                 <Button onClick={() => handleTabChange("songs")}>专辑歌曲</Button>
                 <Button onClick={() => handleTabChange("bio")}>专辑介绍</Button>
             </ButtonGroup>
-            <br /><br />
+            <br />
+            <br />
             {activeTab === "songs" && (
                 <>
                     {/* 歌曲列表 */}
@@ -188,7 +212,6 @@ const AlbumDetailPage = () => {
                     {album.description ? album.description : "暂无专辑简介"}
                 </Typography>
             )}
-
 
             {/* 专辑介绍对话框 */}
             <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
