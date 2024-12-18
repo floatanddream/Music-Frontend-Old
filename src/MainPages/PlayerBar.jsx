@@ -8,6 +8,7 @@ import {
     Typography,
     Avatar,
     Button,
+    Tooltip
 
 
 
@@ -26,6 +27,7 @@ import {
     Repeat,
     RepeatOne,
     List as ListIcon,
+    
 } from "@mui/icons-material";
 import { usePlayer } from "../WebMisc/PlayerProvider";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,9 +35,13 @@ import { Settings } from "../WebMisc/Setting";
 import PlaylistDrawer from "./PlaylistDrawer";
 import formatDuration from "../Utils/formatDuration";
 import { useUser } from "../WebMisc/UserProvider";
+import { useNavigate } from "react-router-dom";
+
 
 
 export default function PlayerBar() {
+    const navigate = useNavigate();
+
     const [isDrawerOpen, setDrawerOpen] = useState(false);
     const [isAnimating, setAnimating] = useState(false);
 
@@ -53,10 +59,12 @@ export default function PlayerBar() {
     };
     const { likeSong, unlikeSong, userLikes } = useUser();
 
+    
+
 
 
     const {
-        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode, duration, currentSongId },
+        state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode, duration, currentSongId,artists },
         play,
         pause,
         next,
@@ -67,6 +75,87 @@ export default function PlayerBar() {
         setFirstPlay,
         togglePlayMode,
     } = usePlayer();
+
+
+
+    const truncateText = (text, maxLength) => {
+        if (text.length > maxLength) {
+            return text.substring(0, maxLength) + "...";
+        }
+        return text;
+    };
+    
+    const renderArtists = (artists, maxTotalLength = 15) => {
+        let totalLength = 0; // 当前累计长度
+        let displayedArtists = []; // 显示的歌手数组
+        let isTruncated = false; // 是否已被截断
+    
+        for (let i = 0; i < artists.length; i++) {
+            const artist = artists[i];
+            const artistName = artist.artistName;
+    
+    
+            // 如果加上当前歌手的名字长度会超过限制
+            if (totalLength + artistName.length > maxTotalLength) {
+                const remainingLength = maxTotalLength - totalLength;
+    
+                // 如果还有剩余长度，用 `truncateText` 截断当前歌手名
+                if (remainingLength > 0) {
+                    displayedArtists.push(
+                        <span
+                            key={artist.artistId}
+                            onClick={() => navigate(`/artist?id=${artist.artistId}`)}
+                            style={{
+                                color: "#ccc",
+                                textDecoration: "none",
+                                cursor: "pointer",
+                            }}
+                        >
+                            {truncateText(artistName, remainingLength)}
+                        </span>
+                    );
+                }
+    
+                isTruncated = true; // 标记为截断
+                break; // 退出循环
+            } else {
+                // 如果名字长度在限制范围内
+                totalLength += artistName.length + 2; // 加上名字长度和分隔符的长度
+                displayedArtists.push(
+                    <span
+                        key={artist.artistId}
+                        onClick={() => navigate(`/artist?id=${artist.artistId}`)}
+                        style={{
+                            
+                            color: "#fff",
+                            textDecoration: "none",
+                            cursor: "pointer",
+                            "&:hover": {
+                                color: "#fff",
+                            }
+
+                        }}
+                    >
+                        {artistName}
+                    </span>
+                );
+    
+                // 如果不是最后一个歌手，添加分隔符 ", "
+                if (i < artists.length - 1) {
+                    displayedArtists.push(" / ");
+                }
+            }
+        }
+    
+        
+    
+        // 返回带 Tooltip 的渲染结果
+        return (
+
+                <span style={{ cursor: "default" }}>{displayedArtists}</span>
+
+        );
+    };
 
 
     const handleVolumeChange = (event, newValue) => {
@@ -128,7 +217,7 @@ export default function PlayerBar() {
                             {songName || "暂无播放"}
                         </Typography>
                         <Typography variant="body2" color="gray" sx={{ fontSize: "14px" }}>
-                            {artistName || "未知歌手"}
+                            {renderArtists(artists) || "未知歌手"}
                         </Typography>
                     </Box>
                 </Box>

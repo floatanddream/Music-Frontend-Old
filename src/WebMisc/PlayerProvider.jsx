@@ -26,6 +26,7 @@ const fetchSongDetails = async (songId, showAlert) => {
       coverUrl: songData.picFilename ? `http://${Settings.Server_Host}:9000/songpicture/Songs-Pic-x1024/${songData.picFilename}` : '',  // 歌曲封面URL，若无则为空
       songUrl: urlResponse.data.data.songUrl || '',  // 歌曲链接，若无则为空
       duration: songData.duration,  // 歌曲时长
+      artists: songData.artists,  // 歌手信息
     };
   } catch (e) {
     showAlert('error', `获取歌曲失败! ${e.message}`);
@@ -52,6 +53,7 @@ export const PlayerProvider = ({ children }) => {
     isFirstPlay: true,
     volume: 0.3,
     playMode: 'order', // 播放模式
+    artists: [],
   });
 
   const audioRef = useRef(null);
@@ -191,6 +193,7 @@ const deleteSong = (songId) => {
         coverUrl: songDetails.coverUrl,
         isPlaying: true,
         duration:songDetails.duration,
+        artists: songDetails.artists,
       }));
       
 
