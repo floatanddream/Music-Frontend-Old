@@ -6,7 +6,9 @@ import { useAlert } from "../../WebMisc/AlertProvider";
 import { Settings } from "../../WebMisc/Setting";
 import { PlayCircle } from "@mui/icons-material";
 import { usePlayer } from "../../WebMisc/PlayerProvider";
+import { useNavigate } from "react-router-dom";
 const UserCenter = ({ user, isOpen, onClose }) => {
+    const navigate = useNavigate();
     const { showAlert } = useAlert();
     const { logout, isLoggedIn } = useUser();
     const { addToPlaylist } = usePlayer();
@@ -108,6 +110,9 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                     {/* 按钮 */}
                     <Button onClick={onClose} variant="contained" color="primary" sx={{ mt: 2 }}>
                         关闭
+                    </Button>
+                    <Button onClick={()=> {onClose() ; navigate(`userprofile?id=${user.userInfo.userId}`)}} variant="contained" color="primary" sx={{ mt: 2 }}>
+                        跳转至用户中心
                     </Button>
                     {isLoggedIn && (
                         <Button
