@@ -208,7 +208,7 @@ const AlbumDetailPage = () => {
                 </>
             )}
             {activeTab === "bio" && (
-                <Typography sx={{ color: "#ccc" }}>
+                <Typography sx={{ color: "#ccc",whiteSpace: 'pre-wrap' }}>
                     {album.description ? album.description : "暂无专辑简介"}
                 </Typography>
             )}

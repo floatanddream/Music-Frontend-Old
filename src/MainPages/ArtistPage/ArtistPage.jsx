@@ -241,7 +241,7 @@ const ArtistPage = () => {
                 </>
             )}
             {activeTab === "bio" && (
-                <Typography sx={{ color: "#ccc" }}>
+                <Typography sx={{ color: "#ccc",whiteSpace: 'pre-wrap' }}>
                     {artist.artistDesp ? artist.artistDesp : "暂无歌手简介"}
                 </Typography>
             )}
