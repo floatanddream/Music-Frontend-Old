@@ -27,70 +27,53 @@ function MyMusicPage() {
   return <h1>我的音乐收藏</h1>;
 }
 
+const PlayerPage = () => {
+  return (
+    <div style={{ color: "#fff", textAlign: "center", padding: "50px" }}>
+      <h1>播放器页面</h1>
+      {/* 添加播放器页面逻辑 */}
+    </div>
+  );
+};
+
 
 function App() {
+  const [isOpenUserInfoModal, setIsOpenUserInfoModal] = useState(true);
 
-  const [isOpenUserInfoModal, setIsOpenUserInfoModal] = useState(true)
   return (
     <>
-
       <AlertProvider>
-      <UserProvider>
-        <PlayerProvider>
-          
-          <DialogProvider>
-            {/* 背景模块 */}
-            <Background></Background>
-            <Router>
-              <Routes>
-                {/* MainPages 作为外壳组件 */}
-                <Route path="/" element={<MainPages />}>
-                  {/* 子路由 */}
-                  <Route index element={<HomePage />} />
-                  {/* 我喜欢的歌曲 */}
-                  <Route path="my-love" element={<MyFavoriteSongs />} />
-                  {/* 搜索页面 */}
-                  <Route
-                    path="/search"
-                    element={<SearchResultsPage />}
-                  />
-                  {/* 歌单页面 */}
-                  <Route 
-                    path='/playlist'
-                    element={<PlaylistPage/>}
-                  />
-                  {/* 歌单编辑 */}
-                  <Route
-                    path='/playlist/edit'
-                    element={<PlaylistEdit/>}
-                  />
-                  {/* 历史页面 */}
-                  <Route path="/history" element={<MyPlayHistory />} />
-                  {/* 歌手页面 */}
-                  <Route path='/artist' element={<ArtistPage/>} />
-                  {/* 专辑页面 */}
-                  <Route path='/album' element={<AlbumDetailPage/>} />
-                  {/* 用户页面 */}
-                  <Route path="/userprofile" element={<UserProfilePage />} />
+        <UserProvider>
+          <PlayerProvider>
+            <DialogProvider>
+              {/* 背景模块 */}
+              <Background />
+              <Router>
+                <Routes>
+                  {/* MainPages 作为外壳组件 */}
+                  <Route path="/" element={<MainPages />}>
+                    {/* 子路由 */}
+                    <Route index element={<HomePage />} />
+                    <Route path="my-love" element={<MyFavoriteSongs />} />
+                    <Route path="search" element={<SearchResultsPage />} />
+                    <Route path="playlist" element={<PlaylistPage />} />
+                    <Route path="playlist/edit" element={<PlaylistEdit />} />
+                    <Route path="history" element={<MyPlayHistory />} />
+                    <Route path="artist" element={<ArtistPage />} />
+                    <Route path="album" element={<AlbumDetailPage />} />
+                    <Route path="userprofile" element={<UserProfilePage />} />
+                  </Route>
 
-                </Route>
-              </Routes>
-            </Router>
-
-
-            {/* <UserInfoModal isOpen={isOpenUserInfoModal} onClose={() => { setIsOpenUserInfoModal(false) }} userId={209} /> */}
-
-
+                  {/* 播放器页面（独立路由） */}
+                  <Route path="/player" element={<PlayerPage />} />
+                </Routes>
+              </Router>
             </DialogProvider>
-          
-        </PlayerProvider>
+          </PlayerProvider>
         </UserProvider>
       </AlertProvider>
-
-
-
     </>
-  )
+  );
 }
 
-export default App
+export default App;
