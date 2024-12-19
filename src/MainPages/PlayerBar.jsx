@@ -36,12 +36,13 @@ import PlaylistDrawer from "./PlaylistDrawer";
 import formatDuration from "../Utils/formatDuration";
 import { useUser } from "../WebMisc/UserProvider";
 import { useNavigate } from "react-router-dom";
+import { usePlayerPage } from "../WebMisc/PlayerPageProvider";
 
 
 
 export default function PlayerBar() {
     const navigate = useNavigate();
-
+    const {setIsPlayerPageOpen}=usePlayerPage();
     const [isDrawerOpen, setDrawerOpen] = useState(false);
     const [isAnimating, setAnimating] = useState(false);
 
@@ -203,6 +204,7 @@ export default function PlayerBar() {
                 {/* 左侧: 歌曲图片、名称、歌手 */}
                 <Box display="flex" alignItems="center" gap={2} sx={{ minWidth: "200px", maxWidth: "300px" }}>
                     <Avatar
+                    onClick={()=>{setIsPlayerPageOpen(true)}}
                         src={coverUrl || "https://via.placeholder.com/50"}
                         alt="Song Cover"
                         sx={{

@@ -19,6 +19,7 @@ import PlaylistEdit from './MainPages/Playlist/PlaylistEdit';
 import ArtistPage from './MainPages/ArtistPage/ArtistPage';
 import AlbumDetailPage from './MainPages/AlbumPage/AlbumDetailPage';
 import UserProfilePage from './MainPages/UserCenter/UserProfilePage';
+import { PlayerPageProvider } from './WebMisc/PlayerPageProvider';
 
 
 const PlayerPage = () => {
@@ -40,6 +41,7 @@ function App() {
         <UserProvider>
           <PlayerProvider>
             <DialogProvider>
+            <PlayerPageProvider>
               {/* 背景模块 */}
               <Background />
               <Router>
@@ -62,6 +64,7 @@ function App() {
                   {/* <Route path="/player" element={<PlayerPage />} /> */}
                 </Routes>
               </Router>
+              </PlayerPageProvider>
             </DialogProvider>
           </PlayerProvider>
         </UserProvider>

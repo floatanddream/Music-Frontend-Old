@@ -2,17 +2,33 @@ import { useUser } from "../WebMisc/UserProvider";
 import NavBar from "./NavBar";
 import "./MainPages.css";
 import { Outlet, Link } from "react-router-dom"; // 引入 Outlet
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import PlayerBar from "./PlayerBar";
 import SideBar from "./SideBar";
+import PlayerPage from "./PlayerPage/PlayerPage";
+import { usePlayerPage } from "../WebMisc/PlayerPageProvider";
 
 
 
 function MainPages() {
-  const [isPlayerVisible, setIsPlayerVisible] = useState(false); // 控制播放器页面可见性
+  const {isPlayerPageOpen} = usePlayerPage();
 
-  const openPlayerPage = () => setIsPlayerVisible(true); // 打开播放器页面
-  const closePlayerPage = () => setIsPlayerVisible(false); // 关闭播放器页面
+  const [viewportHeight, setViewportHeight] = useState(window.innerHeight);
+
+  useEffect(() => {
+    const updateViewportHeight = () => {
+      setViewportHeight(window.innerHeight);
+    };
+
+    // 监听窗口大小变化
+    window.addEventListener("resize", updateViewportHeight);
+
+    // 清理事件监听器
+    return () => {
+      window.removeEventListener("resize", updateViewportHeight);
+    };
+  }, []);
+
 
   return (
     <div
@@ -20,6 +36,8 @@ function MainPages() {
       style={{
         overflow: "hidden", // 禁止滚动
         position: "relative",
+        height: `${viewportHeight}px`, // 使用动态高度
+
       }}
     >
       {/* 音乐主页面 */}
@@ -31,7 +49,7 @@ function MainPages() {
           left: 0,
           width: "100%",
           height: "100%",
-          transform: isPlayerVisible ? "translateY(-100%)" : "translateY(0)", // 控制滑动
+          transform: isPlayerPageOpen ? "translateY(-110%)" : "translateY(0)", // 控制滑动
           transition: "transform 0.5s ease", // 添加滑动过渡动画
         }}
       >
@@ -53,19 +71,21 @@ function MainPages() {
           </section>
         </div>
         {/* 播放条 */}
-        <PlayerBar openPlayerPage={openPlayerPage} />
+        <PlayerBar />
       </div>
 
       {/* 播放器页面 */}
       <div
         id="PlayerPage"
         style={{
+          height: `${viewportHeight}px`, // 使用动态高度
+
           position: "absolute",
           top: "100%", // 初始位置在屏幕下方
           left: 0,
           width: "100%",
-          height: "100%",
-          transform: isPlayerVisible ? "translateY(-100%)" : "translateY(0)", // 滑入动画
+
+          transform: isPlayerPageOpen ? "translateY(-100%)" : "translateY(0)", // 滑入动画
           transition: "transform 0.5s ease", // 添加滑动过渡动画
           // backgroundColor: "#000",
           color: "#fff",
@@ -76,20 +96,7 @@ function MainPages() {
       >
         <div>
           
-          <button
-            onClick={closePlayerPage}
-            style={{
-              marginTop: "20px",
-              padding: "10px 20px",
-              backgroundColor: "#ff4757",
-              color: "#fff",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-            }}
-          >
-            返回主页面
-          </button>
+          <PlayerPage></PlayerPage>
         </div>
       </div>
     </div>

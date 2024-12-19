@@ -59,7 +59,7 @@
   backdrop-filter: blur(8px); /* 背景模糊效果 */
   overflow-y: auto; /* 确保竖向滚动 */
   scrollbar-width: thin;
-  height:84vh ;
+  height: calc(var(--vh, 1vh) * 85) ;
 }
 
 #Content::-webkit-scrollbar {
