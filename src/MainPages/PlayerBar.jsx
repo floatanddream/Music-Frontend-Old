@@ -60,9 +60,6 @@ export default function PlayerBar() {
     };
     const { likeSong, unlikeSong, userLikes } = useUser();
 
-    
-
-
 
     const {
         state: { songName, artistName, coverUrl, isPlaying, progress, playlist, volume, isFirstPlay, playMode, duration, currentSongId,artists },
