@@ -8,7 +8,8 @@ export const PlayerPageProvider = ({ children }) => {
   const [isPlayerPageOpen, setIsPlayerPageOpen] = useState(false);
 
   return (
-    <PlayerPageContext.Provider value={{ isPlayerPageOpen, setIsPlayerPageOpen }}>
+    <PlayerPageContext.Provider value={{ isPlayerPageOpen, 
+    setIsPlayerPageOpen }}>
       {children}
     </PlayerPageContext.Provider>
   );

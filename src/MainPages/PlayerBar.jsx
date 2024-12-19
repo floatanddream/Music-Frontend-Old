@@ -193,7 +193,7 @@ export default function PlayerBar() {
                 top: "auto",
                 bottom: 0,
                 backgroundColor: "rgb(9 9 9 / 73%)",
-                padding: "10px 20px",
+                padding: "5px 10px",
                 zIndex: 1200,
                 backdropFilter: "blur(10px)",
                 border: "2px solid rgba(0,0,0)",

@@ -75,30 +75,42 @@ function MainPages() {
       </div>
 
       {/* 播放器页面 */}
-      <div
-        id="PlayerPage"
-        style={{
-          height: `${viewportHeight}px`, // 使用动态高度
+<div
+  id="PlayerPage"
+  style={{
+    height: `${viewportHeight}px`, // 使用动态高度
+    position: "absolute",
+    top: "100%", // 初始位置在屏幕下方
+    left: 0,
+    width: "100%",
+    transform: isPlayerPageOpen ? "translateY(-100%)" : "translateY(0)", // 滑入动画
+    transition: "transform 0.5s ease", // 添加滑动过渡动画
+    color: "#fff",
+    display: "flex",
+    flexDirection: "column", // 保证整体布局按列排列
+    justifyContent: "space-between", // 垂直方向分布
+    alignItems: "center",
+    padding: "20px", // 添加内边距
+    boxSizing: "border-box",
+    overflow: "hidden", // 防止内容超出容器
+  }}
+>
 
-          position: "absolute",
-          top: "100%", // 初始位置在屏幕下方
-          left: 0,
-          width: "100%",
 
-          transform: isPlayerPageOpen ? "translateY(-100%)" : "translateY(0)", // 滑入动画
-          transition: "transform 0.5s ease", // 添加滑动过渡动画
-          // backgroundColor: "#000",
-          color: "#fff",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <div>
-          
-          <PlayerPage></PlayerPage>
-        </div>
-      </div>
+  {/* 播放器内容 */}
+  <div
+    style={{
+      flex: 1, // 占据剩余空间
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+    }}
+  >
+    <PlayerPage />
+  </div>
+
+</div>
     </div>
   );
 }

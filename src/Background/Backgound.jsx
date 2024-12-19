@@ -3,6 +3,7 @@ import { useState,useEffect } from "react";
 import { useUser } from "../WebMisc/UserProvider";
 import { Settings } from "../WebMisc/Setting";
 import { usePlayer } from "../WebMisc/PlayerProvider";
+
 function Background() {
     const {state:{
         coverUrl,
