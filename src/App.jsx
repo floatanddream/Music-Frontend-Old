@@ -19,13 +19,7 @@ import PlaylistEdit from './MainPages/Playlist/PlaylistEdit';
 import ArtistPage from './MainPages/ArtistPage/ArtistPage';
 import AlbumDetailPage from './MainPages/AlbumPage/AlbumDetailPage';
 import UserProfilePage from './MainPages/UserCenter/UserProfilePage';
-function PopularPage() {
-  return <h1>热门音乐榜单</h1>;
-}
 
-function MyMusicPage() {
-  return <h1>我的音乐收藏</h1>;
-}
 
 const PlayerPage = () => {
   return (
@@ -65,7 +59,7 @@ function App() {
                   </Route>
 
                   {/* 播放器页面（独立路由） */}
-                  <Route path="/player" element={<PlayerPage />} />
+                  {/* <Route path="/player" element={<PlayerPage />} /> */}
                 </Routes>
               </Router>
             </DialogProvider>
