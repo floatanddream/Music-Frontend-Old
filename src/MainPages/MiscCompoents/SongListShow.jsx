@@ -33,18 +33,25 @@ import { useNavigate } from "react-router-dom";
 import renderArtists from "./renderArtists";
 
 export default function SongListShow({ SongData, playListID, onReFetch }) {
-    const navigate = useNavigate();
-    if (!SongData) return null;
-
+    
     const { insertNext } = usePlayer();
     const { likeSong, unlikeSong, userLikes } = useUser();
-
+    const { openDialog, closeDialog } = useDialog();
+    
+    const [menuAnchor, setMenuAnchor] = useState(null);
+    const [currentSong, setCurrentSong] = useState(null);
+    const navigate = useNavigate();
     const [sortConfig, setSortConfig] = useState({
         field: "title", // 默认排序字段
         direction: "asc", // 默认升序
     });
+    if (!SongData) return null;
+    
+    
 
-    const { openDialog, closeDialog } = useDialog();
+    
+
+    
 
     const handleOpenAddToPlaylistDialog = (song) => {
         openDialog(
@@ -63,8 +70,7 @@ export default function SongListShow({ SongData, playListID, onReFetch }) {
         );
     };
 
-    const [menuAnchor, setMenuAnchor] = useState(null);
-    const [currentSong, setCurrentSong] = useState(null);
+    
 
     const handleSort = (field) => {
         setSortConfig((prev) => ({
@@ -115,6 +121,7 @@ const truncateText = (text, maxLength) => {
 
 
 const renderAlbums = (albums) => {
+    if(!albums) return;
         return albums.map((album) => (
             <Tooltip key={album.albumId} title={album.albumName} arrow>
                 <a

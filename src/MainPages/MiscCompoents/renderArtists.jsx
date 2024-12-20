@@ -14,6 +14,9 @@ const truncateText = (text, maxLength) => {
 };
 
 export default function renderArtists(artists, maxTotalLength = 30,navigate) {
+    if (!artists || artists.length === 0) {
+        return ;
+    }
     let totalLength = 0; // 当前累计长度
     let displayedArtists = []; // 显示的歌手数组
     let isTruncated = false; // 是否已被截断
