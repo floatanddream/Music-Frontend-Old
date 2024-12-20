@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Box, Typography, IconButton, Slider, Grid2 } from "@mui/material";
 import SkipPreviousIcon from "@mui/icons-material/SkipPrevious";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
@@ -86,7 +86,7 @@ const SongControl = () => {
         displayedArtists.push(
           <span
             key={artist.artistId}
-            onClick={() => navigate(`/artist?id=${artist.artistId}`)}
+            onClick={() => {setIsPlayerPageOpen(false);navigate(`/artist?id=${artist.artistId}`)}}
             style={{
 
               color: "#fff",
@@ -152,6 +152,7 @@ const SongControl = () => {
         justifyContent: "center",
         alignItems: "center",
         padding: 1, // 控制整体内边距
+        fontFamily: "苹方"
       }}
     >
       {/* 图片和歌曲信息 */}
@@ -161,6 +162,7 @@ const SongControl = () => {
           flexDirection: "column",
           alignItems: "flex-start", // 歌曲信息左对齐
           width: "300px", // 容器宽度与图片保持一致
+
         }}
       >
         {/* 专辑封面 */}
@@ -189,6 +191,7 @@ const SongControl = () => {
           sx={{
             width: "100%",
             marginBottom: "8px", // 减小歌曲信息和控件之间的间距
+
           }}
         >
           <Typography
@@ -199,6 +202,7 @@ const SongControl = () => {
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",
+              fontFamily: "苹方"
             }}
           >
             {songName || "暂无播放"}
@@ -211,6 +215,8 @@ const SongControl = () => {
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",
+              fontFamily: "苹方",
+              paddingTop: 1
             }}
           >
             {renderArtists(artists) || "未知歌手"}
@@ -368,89 +374,163 @@ const SongControl = () => {
 // 右侧面板
 const LyricShow = () => {
   const { lyrics } = usePlayerPage();
-  const { state: { progress,duration } } = usePlayer();
+  const {
+    state: { progress, duration,currentTime },setTime,
+  } = usePlayer();
   const [lyricIndex, setLyricIndex] = useState(0);
-  // console.log(1)
-  /**
-   * 计算出，在当前播放器播放到第几秒的情况下
-   * lrcData数组中，应该高亮显示的歌词下标
-   * 如果没有任何一句歌词需要显示，则得到-1
-   */
-  function findIndex(lrcData) {
-    // 播放器当前时间
+  const [isUserScrolling, setIsUserScrolling] = useState(false); // 用户滚动状态
+  const containerRef = useRef(null); // 歌词容器引用
+  const contentRef = useRef(null); // 内容容器引用
+  let scrollTimeout = useRef(null); // 定时器引用
 
-    for (var i = 0; i < lrcData.length; i++) {
-      if (progress*duration < lrcData[i].time) {
+  // 查找当前歌词的索引
+  const findIndex = (lrcData) => {
+    for (let i = 0; i < lrcData.length; i++) {
+      if (currentTime < lrcData[i].time) {
         return i - 1;
       }
     }
-    // 找遍了都没找到（说明播放到最后一句）
-    return lrcData.length - 1;
-  }
+    return lrcData.length - 1; // 播放到最后一句
+  };
+
+  // 监听播放器的时间变化，更新当前歌词的索引
   useEffect(() => {
-    if (lyrics?.length === 0) return;
-    //如果currentTime不存在
-    if (!progress) return;
+    if (!lyrics || lyrics.length === 0 || !progress || isUserScrolling) return;
     const index = findIndex(lyrics);
     setLyricIndex(index);
-  }, [progress]);
+  }, [progress, lyrics, isUserScrolling]);
+
+  // 滚动到指定歌词位置
+  const scrollToCurrentLyric = () => {
+    if (!lyrics || !containerRef.current || !contentRef.current || lyrics.length === 0)
+      return;
+
+    const containerHeight = containerRef.current.clientHeight; // 容器高度
+    const lis = Array.from(contentRef.current.children); // 获取所有歌词元素
+
+    // 动态计算每句歌词的高度
+    const heights = lis.map((li) => li.offsetHeight);
+
+    // 累积高度计算出当前位置的偏移量
+    const offset =
+      heights.slice(0, lyricIndex).reduce((sum, height) => sum + height, 0) + // 前几行的总高度
+      heights[lyricIndex] / 2 - // 当前歌词的一半高度
+      containerHeight / 8; // 滚动到容器的 1/8 位置
+
+    // 限制偏移量范围
+    const maxOffset = Math.max(
+      0,
+      contentRef.current.clientHeight
+    ); // 最大偏移量
+    const clampedOffset = Math.max(0, Math.min(offset, maxOffset));
+
+    // 设置 transform 样式
+    contentRef.current.style.transform = `translateY(-${clampedOffset}px)`;
+
+    // 高亮当前歌词
+    lis.forEach((li, index) => {
+      if (index === lyricIndex) {
+        li.classList.add("active");
+      } else {
+        li.classList.remove("active");
+      }
+    });
+  };
+
+  // 当歌词索引变化时，滚动到对应位置（如果用户未手动滚动）
+  useEffect(() => {
+    if (!isUserScrolling) scrollToCurrentLyric();
+  }, [lyricIndex]);
+
+  // 监听用户滚动行为
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      // contentRef.current.style.transform = `translateY(-0px)`;
+      //滚动到容器的位置
+
+      setIsUserScrolling(true);
+
+      // 清除之前的定时器
+      if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+
+      // 设置新的定时器，用户停止滚动后恢复自动滚动
+      scrollTimeout.current = setTimeout(() => {
+        setIsUserScrolling(false);
+        scrollToCurrentLyric(); // 用户停止滚动后，恢复到当前歌词位置
+      }, 2000); // 停止滚动 2 秒后恢复自动滚动
+    };
+
+    container.addEventListener("scroll", handleScroll);
+
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   return (
     <Box
+      ref={containerRef}
       sx={{
         marginLeft: "50px",
         flex: 4,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "flex-start", // 垂直方向顶部对齐
-        textAlign: "start", // 歌词居中对齐
-        overflowY: "scroll", // 启用滚动条
+        overflow: "auto", // 容器可以滚动
         height: "100%", // 父容器的高度
         position: "relative",
-        paddingTop: "10%", // 歌词从顶部的10%开始
-        boxSizing: "border-box", // 确保 padding 不影响高度计算
-        // 隐藏滚动条
-        "&::-webkit-scrollbar": {
-          width: 0,
-        },
+        paddingTop: "10%",
+        boxSizing: "border-box",
       }}
     >
-      {/* 顶部占位 */}
+      {/* 内容容器 */}
       <Box
+        ref={contentRef}
         sx={{
-          height: "10%", // 确保顶部有固定占位
-          flexShrink: 0, // 禁止占位元素收缩
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          justifyContent: "flex-start",
+          transition: isUserScrolling ? "none" : "all 1s cubic-bezier(0.27, 0.57, 0, 0.9)",
         }}
-      ></Box>
-
-      {lyrics ? (
-        lyrics.map((item, index) => (
-          <Typography
-            key={item.time || index} // 优先使用时间字段作为唯一键
-            sx={{
-              fontSize: "2.5rem",
-              paddingBottom: "5vh", // 歌词上下间距
-              fontFamily: "苹方",
-              opacity: index === lyricIndex ? 1 : 0.5, // 高亮当前歌词
-              fontWeight: "bold"
-            }}
-          >
-            {item.words+""+index}
-          </Typography>
-        ))
-      ) : null}
-
-
-      {/* 底部动态占位 */}
-      <Box
-        sx={{
-          height: `calc(50vh - ${lyrics?.length * 100}rem)`, // 根据歌词数量动态调整占位
-          minHeight: "80%", // 设置最小占位高度，防止高度过小
-          flexShrink: 0, // 禁止占位元素收缩
-        }}
-      ></Box>
+      >
+        {lyrics ? (
+          lyrics.map((item, index) => (
+            <Typography
+            onClick={()=>{setTime(item.time)}}
+              key={item.time || index}
+              sx={{
+                cursor: "pointer",
+                marginLeft:"5vh",
+                overflow:"visible",
+                fontSize: "2.5rem",
+                fontFamily: "苹方",
+                opacity: index === lyricIndex ? 1 : 0.3, // 高亮当前歌词
+                fontWeight: "bold",
+                color: index === lyricIndex ? "#fff" : "inherit", // 高亮颜色
+                transition: "all 0.8s ease", // 平滑动画，包括间距和颜色变化
+                padding: index === lyricIndex ? "5vh 0" : "3vh 0", // 当前歌词上下间隙加倍
+                // 高亮歌词添加阴影
+                // filter: index === lyricIndex ? "drop-shadow(0 0 10px #000)" : "none",
+              }}
+              className={index === lyricIndex ? "active" : ""}
+            >
+              {item.words}
+              <Typography sx={{fontFamily:"苹方",fontWeight:"bold",color:"#fff",fontSize: "1.5rem",}}>
+                {item.translate}
+              </Typography>
+            </Typography>
+          ))
+        ) : (
+          <Typography sx={{ fontSize: "1.5rem" }}>暂无歌词</Typography>
+        )}
+      </Box>
     </Box>
   );
-}
+};
+
+
+
 
 
 const PlayerPage = () => {

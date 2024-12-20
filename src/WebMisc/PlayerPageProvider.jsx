@@ -24,19 +24,43 @@ function parseTime(timeStr) {
  * 每个歌词对象：
  * {time:开始时间, words: 歌词内容}
  */
-function parseLrc(lyric) {
-  var lines = lyric.split('\n');
+function parseLyric(lyric) {
+  var lines = lyric.lrc.split('\n');
+  var tlines = lyric.tlyric.split('\n');
   var result = []; // 歌词对象数组
   for (var i = 0; i < lines.length; i++) {
     var str = lines[i];
     var parts = str.split(']');
     var timeStr = parts[0].substring(1);
+    
     var obj = {
       time: parseTime(timeStr),
       words: parts[1],
     };
+    //如果 obj.words为空或者为undefine，则跳过
+    if (obj.words === ''||!obj.words) {
+      continue;
+    }
     result.push(obj);
   }
+  
+
+  if (tlines.length > 0) { 
+    for (var i = 0; i < tlines.length; i++) {
+      var str = tlines[i];
+      var parts = str.split(']');  // 提取时间和翻译歌词
+      var timeStr = parts[0].substring(1);  // 获取翻译歌词的时间戳
+
+      // 查找对应时间戳的原歌词对象，并填充翻译歌词
+      for (var j = 0; j < result.length; j++) {
+        if (result[j].time === parseTime(timeStr)) {
+          result[j].translate = parts[1].trim();  // 填充翻译歌词
+          break;  // 找到对应时间戳的对象后跳出循环
+        }
+      }
+    }
+  }
+  console.log(result);
   return result;
 }
 
@@ -66,7 +90,7 @@ export const PlayerPageProvider = ({ children }) => {
         );
         const result = await response.json();
         if (result.success) {
-          setLyrics(parseLrc(result.data.lrc)); // 保存歌词
+          setLyrics(parseLyric(result.data)); // 保存歌词
         } else {
           throw new Error(result.errorMsg || "Failed to fetch lyrics");
         }
@@ -79,7 +103,6 @@ export const PlayerPageProvider = ({ children }) => {
 
     fetchLyrics();
   }, [currentSongId]);
-
   return (
     <PlayerPageContext.Provider
       value={{

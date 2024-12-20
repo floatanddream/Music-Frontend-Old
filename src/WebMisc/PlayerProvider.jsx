@@ -54,6 +54,7 @@ export const PlayerProvider = ({ children }) => {
     volume: 0.3,
     playMode: 'order', // 播放模式
     artists: [],
+    currentTime:0,
   });
 
   const audioRef = useRef(null);
@@ -228,6 +229,11 @@ const deleteSong = (songId) => {
     setState((prevState) => ({ ...prevState, progress }));
   };
 
+  const setTime = (time) => {
+    if (audioRef.current) audioRef.current.currentTime = time;
+    setState((prevState) => ({ ...prevState, currentTime: time }));
+  }
+
   const addToPlaylist = (songId) => {
     showAlert("info",`已添加到播放列表`);
     setState((prevState) => ({ ...prevState, playlist: [...prevState.playlist, songId] }))
@@ -262,7 +268,7 @@ const deleteSong = (songId) => {
   const handleTimeUpdate = () => {
     if (audioRef.current) {
       const progress = audioRef.current.currentTime / audioRef.current.duration;
-      setState((prevState) => ({ ...prevState, progress }));
+      setState((prevState) => ({ ...prevState, progress, currentTime: audioRef.current.currentTime }));
     }
   };
 
@@ -295,7 +301,8 @@ const deleteSong = (songId) => {
         insertNext,
         deleteSong,
         playlistDetails,
-        addIdsToPlaylist
+        addIdsToPlaylist,
+        setTime,
       }}
     >
       {children}
