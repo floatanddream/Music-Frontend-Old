@@ -5,6 +5,7 @@ import {
 
 
 
+
 // truncateText 函数：限制单个歌手名称字符数
 const truncateText = (text, maxLength) => {
     if (text.length > maxLength) {

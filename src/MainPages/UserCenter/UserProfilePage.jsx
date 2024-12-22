@@ -7,11 +7,11 @@ import {
 
     Button,
     ButtonGroup,
-
+    IconButton,
     CircularProgress,
 } from "@mui/material";
-import { PlayArrow, Male, Female } from "@mui/icons-material";
-import { useSearchParams } from "react-router-dom";
+import { PlayArrow, Male, Female,EditNote } from "@mui/icons-material";
+import { useSearchParams,useNavigate } from "react-router-dom";
 import SongListShow from "../MiscCompoents/SongListShow";
 import { Settings } from "../../WebMisc/Setting";
 import AlbumGrid from "../MiscCompoents/AlbumGrid";
@@ -20,6 +20,7 @@ import { useAlert } from "../../WebMisc/AlertProvider";
 import axios from "axios";
 import SongGrid from "../MiscCompoents/SongGrid";
 import PlaylistGrid from "../MiscCompoents/PlaylistGrid";
+import { useUser } from "../../WebMisc/UserProvider";
 
 
 
@@ -36,7 +37,13 @@ const UserProfilePage= () => {
     const [activeTab, setActiveTab] = useState("likedSongs"); // 用于管理当前展示内容
     const { addIdsToPlaylist } = usePlayer();
     const { showAlert } = useAlert();
+    const {user} =useUser();
+    const [isEditAble, setIsEditAble] = useState(false);
+    const navigate =useNavigate();
     
+    useEffect(() =>{
+        user?.userInfo.userId === Number(userId) ? setIsEditAble(true): setIsEditAble(false);
+    },[])
 
     // 获取用户信息数据
     useEffect(() => {
@@ -125,6 +132,10 @@ const UserProfilePage= () => {
                         sx={{ color: "#fff", fontWeight: "bold", marginBottom: 1 }}
                     >
                         {userInfo.username}
+                        {isEditAble ? (
+              <IconButton onClick={() => navigate(`/userprofile/edit?id=${userId}`)}>
+                <EditNote sx={{ color: "white" }}></EditNote>
+              </IconButton>) : null }
                     </Typography>
                     <Typography variant="body2" sx={{ color: "#bbb" }}>
                         等级: {userInfo.userLevel} 

@@ -20,6 +20,8 @@ import ArtistPage from './MainPages/ArtistPage/ArtistPage';
 import AlbumDetailPage from './MainPages/AlbumPage/AlbumDetailPage';
 import UserProfilePage from './MainPages/UserCenter/UserProfilePage';
 import { PlayerPageProvider } from './WebMisc/PlayerPageProvider';
+import UserProfileEdit from './MainPages/UserCenter/UserProfileEdit';
+import SongCommentsPage from './MainPages/Song/SongCommentsPage';
 
 
 const PlayerPage = () => {
@@ -58,6 +60,8 @@ function App() {
                     <Route path="artist" element={<ArtistPage />} />
                     <Route path="album" element={<AlbumDetailPage />} />
                     <Route path="userprofile" element={<UserProfilePage />} />
+                    <Route path="userprofile/edit" element={<UserProfileEdit />} />
+                    <Route path="song" element={<SongCommentsPage />} />
                   </Route>
 
                   {/* 播放器页面（独立路由） */}

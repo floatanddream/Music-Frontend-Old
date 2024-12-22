@@ -232,9 +232,9 @@ const renderAlbums = (albums) => {
                                         }}
                                     />
                                 </TableCell>
-                                <TableCell sx={{ color: "#fff" }}>
+                                <TableCell sx={{ color: "#fff" }} >
                                     <Tooltip title={result.title} arrow>
-                                        <span>{truncateText(result.title, 30)}</span>
+                                        <span onClick={()=>navigate(`/song?id=${result.songId}`)} >{truncateText(result.title, 30)}</span>
                                     </Tooltip>
                                 </TableCell>
                                 <TableCell sx={{ color: "#ccc" }}>
