@@ -19,6 +19,7 @@ import { useUser } from "../../WebMisc/UserProvider";
 import { Settings } from "../../WebMisc/Setting";
 import SongDisplay from "./SongDisplay";
 import { useAlert } from "../../WebMisc/AlertProvider";
+import RecommemdSinger from "./RecommendSinger";
 // 获取当前时间的问候语
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -50,61 +51,7 @@ function QuoteDisplay({ quote }) {
 
 
 
-function RecommemdSinger()
-{
-  const getRandomSize = () => {
-    // 生成 100-600 范围内的随机整数（100 的倍数）
-    const base = 100;
-    const min = 4;
-    const max = 6; // 6 表示 600 / 100
-    return Math.floor(Math.random() * (max - min + 1) + min) * base;
-  };
-  return(
-    <>
-      <Box sx={{
-        width: "90%",
-        margin: "2em auto",
-        display: "flex",
-        justifyContent: "space-between",
-        gap: "20px"
-        
 
-      }}>
-        {Array.from({ length: 8 }, (_, i) => (
-          <Box
-            key={i}
-            className="column"
-            sx={{
-                flex:"1 1 0",
-                display:"flex",
-                alignItems:"center"
-            }}
-          >
-            <Box className="content" sx={{display:"flex",flexDirection:"column",gap:2}}>
-            {Array.from({ length: 2 }).map((_, j) => {
-            const width = getRandomSize();
-            const height = getRandomSize();
-            return (
-              <img
-                key={j}
-                src={`https://picsum.photos/${width}/${height}?random=${i * 2 + j}`}
-                alt={`image-${i * 2 + j}`}
-                style={{
-                  width: "100%", // 让图片宽度适配列
-                  borderRadius: "8px", // 可选：图片圆角
-                  boxShadow:"0 0 3px #0008"
-                }}
-              />
-            );
-          })}
-            </Box>
-          </Box>
-        ))}
-
-      </Box>
-    </>
-  )
-}
 
 
 
