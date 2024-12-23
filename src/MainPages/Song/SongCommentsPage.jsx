@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams,useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
     Avatar,
@@ -15,17 +15,18 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
+import { PlayArrow } from "@mui/icons-material";
 import SendIcon from "@mui/icons-material/Send";
 import ReplyIcon from "@mui/icons-material/Reply";
 import { Settings } from "../../WebMisc/Setting";
 import renderArtists from "../MiscCompoents/renderArtists";
 import renderAlbums from "../MiscCompoents/renderAlbums";
-
+import { usePlayer } from "../../WebMisc/PlayerProvider";
 
 
 function SongCommentsPage() {
     const [searchParams] = useSearchParams();
-    
+
     const id = searchParams.get("id");
 
     const [song, setSong] = useState(null); // 歌曲详情
@@ -34,7 +35,8 @@ function SongCommentsPage() {
     const [replyContent, setReplyContent] = useState(""); // 嵌套回复内容
     const [activeReply, setActiveReply] = useState(null); // 当前激活的回复框
     const [loading, setLoading] = useState(true); // 是否加载中
-    const navigate =useNavigate();
+    const navigate = useNavigate();
+    const { insertNext } = usePlayer();
 
     // 获取歌曲详情和评论
     useEffect(() => {
@@ -114,13 +116,46 @@ function SongCommentsPage() {
                         alt={song.title}
                         sx={{ width: 100, height: 100, marginRight: 2 }}
                     />
-                    <Box>
-                        <Typography  variant="h5" sx={{ color: "#fff", fontWeight: "bold" }}>
+                    <Box sx={{
+                        marginLeft: 3,
+                        flex: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                    }}>
+                        <Typography variant="h5" sx={{ color: "#fff", fontWeight: "bold" }}>
                             {song.title}
                         </Typography>
-                        <Typography sx={{ color: "#ccc" }}>
-                            专辑: {renderAlbums(song.albums,navigate)} | 歌手: {renderArtists(song.artists,30,navigate)}
+                        <Typography variant="caption" sx={{ color: "#ccc" }}>
+                            歌手：{renderArtists(song.artists, 30, navigate)}
                         </Typography>
+                        <Typography variant="caption" sx={{ color: "#ccc" }}>
+                            专辑： {renderAlbums(song.albums, navigate)}
+                        </Typography>
+
+                        <IconButton
+
+                            variant="contained"
+                            color="primary"
+                            onClick={() => insertNext(song.songId)}
+                            sx={{
+                                width:"10%",
+                                marginTop: 1,
+                                borderRadius: 3,
+                                textAlign: "center",
+                                backgroundColor: "#ce1d1da1",
+                                color: "#fff",
+                                fontWeight: "bold",
+                                textTransform: "none",
+                                fontSize: "0.9rem",
+                                boxShadow: "0 4px 6px rgba(0, 0, 0, 0.2)",
+                                ":hover": {
+                                    backgroundColor: "#ce1d1d",
+                                },
+                            }}
+                        >
+                            <PlayArrow fontSize="small" />
+                            播放
+                        </IconButton>
                     </Box>
                 </Box>
             )}
@@ -175,7 +210,7 @@ function SongCommentsPage() {
                                     primary={
                                         <Box>
                                             <Typography
-                                            onClick={() => navigate(`/userprofile?id=${comment.userId}`)}
+                                                onClick={() => navigate(`/userprofile?id=${comment.userId}`)}
                                                 sx={{
                                                     color: "#1E90FF",
                                                     fontWeight: "bold",
@@ -186,9 +221,9 @@ function SongCommentsPage() {
                                                 {comment.userName}
                                             </Typography>
                                             <Box>
-                                            <Typography sx={{ color: "#fff", display: "inline-block" }}>
-                                                {comment.content}
-                                            </Typography>
+                                                <Typography sx={{ color: "#fff", display: "inline-block" }}>
+                                                    {comment.content}
+                                                </Typography>
                                             </Box>
                                         </Box>
                                     }
@@ -230,9 +265,9 @@ function SongCommentsPage() {
                                                     {reply.userName}
                                                 </Typography>
                                                 <Box>
-                                                <Typography sx={{ color: "#fff", display: "inline-block" }}>
-                                                    {reply.content}
-                                                </Typography>
+                                                    <Typography sx={{ color: "#fff", display: "inline-block" }}>
+                                                        {reply.content}
+                                                    </Typography>
                                                 </Box>
                                             </Box>
                                         }
