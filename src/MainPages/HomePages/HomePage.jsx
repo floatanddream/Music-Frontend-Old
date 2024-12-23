@@ -12,7 +12,7 @@ import {
   IconButton
 } from "@mui/material";
 import { Refresh, RefreshOutlined } from "@mui/icons-material";
-import { motion,AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 import { usePlayer } from "../../WebMisc/PlayerProvider";
 import { useUser } from "../../WebMisc/UserProvider";
@@ -50,7 +50,61 @@ function QuoteDisplay({ quote }) {
 
 
 
+function RecommemdSinger()
+{
+  const getRandomSize = () => {
+    // 生成 100-600 范围内的随机整数（100 的倍数）
+    const base = 100;
+    const min = 4;
+    const max = 6; // 6 表示 600 / 100
+    return Math.floor(Math.random() * (max - min + 1) + min) * base;
+  };
+  return(
+    <>
+      <Box sx={{
+        width: "90%",
+        margin: "2em auto",
+        display: "flex",
+        justifyContent: "space-between",
+        gap: "20px"
+        
 
+      }}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <Box
+            key={i}
+            className="column"
+            sx={{
+                flex:"1 1 0",
+                display:"flex",
+                alignItems:"center"
+            }}
+          >
+            <Box className="content" sx={{display:"flex",flexDirection:"column",gap:2}}>
+            {Array.from({ length: 2 }).map((_, j) => {
+            const width = getRandomSize();
+            const height = getRandomSize();
+            return (
+              <img
+                key={j}
+                src={`https://picsum.photos/${width}/${height}?random=${i * 2 + j}`}
+                alt={`image-${i * 2 + j}`}
+                style={{
+                  width: "100%", // 让图片宽度适配列
+                  borderRadius: "8px", // 可选：图片圆角
+                  boxShadow:"0 0 3px #0008"
+                }}
+              />
+            );
+          })}
+            </Box>
+          </Box>
+        ))}
+
+      </Box>
+    </>
+  )
+}
 
 
 
@@ -60,14 +114,14 @@ function QuoteDisplay({ quote }) {
 
 
 function HomePage() {
-  const {showAlert} = useAlert();
-  const { user, userLikes,userRecommend,fetchUserRecommend } = useUser();
+  const { showAlert } = useAlert();
+  const { user, userLikes, userRecommend, fetchUserRecommend } = useUser();
   const { addIdsToPlaylist } = usePlayer();
   const [songs, setSongs] = useState([]);
   const [playlists, setPlaylists] = useState([]);
   const [rotate, setRotate] = useState(0); // 控制旋转角度
 
-
+  
 
 
   useEffect(() => {
@@ -80,7 +134,7 @@ function HomePage() {
 
   }, []);
 
-  const [quote, setQuote] = useState(["生活就像海洋，只有意志坚强的人，才能到达彼岸。","马丁·路德·金"]);
+  const [quote, setQuote] = useState(["生活就像海洋，只有意志坚强的人，才能到达彼岸。", "马丁·路德·金"]);
   const [quotes, setQuotes] = useState([]);
 
   useEffect(() => {
@@ -98,7 +152,7 @@ function HomePage() {
         console.error("获取格言时发生错误:", error);
       });
   }, []);
-  
+
   useEffect(() => {
     if (quotes.length > 0) {
       const intervalId = setInterval(() => {
@@ -191,7 +245,7 @@ function HomePage() {
         <Typography variant="h5" gutterBottom>
           猜你喜欢
         </Typography>
-        
+
 
         {/* 刷新按钮 */}
         <motion.div
@@ -216,9 +270,9 @@ function HomePage() {
           >
             <RefreshOutlined />
           </IconButton>
-          
+
         </motion.div>
-        
+
 
         {/* 推荐歌曲列表动画 */}
         <AnimatePresence mode="wait">
@@ -233,7 +287,10 @@ function HomePage() {
           </motion.div>
         </AnimatePresence>
       </Box>
-    
+
+      {/* //异性布局 */}
+      <RecommemdSinger></RecommemdSinger>
+
 
       {/* 推荐歌单 */}
       <Box sx={{ mb: 4 }}>
@@ -263,24 +320,24 @@ function HomePage() {
 
       {/* 喜欢的模块 */}
       <Box sx={{
-        overflow:"visible"
+        overflow: "visible"
       }}>
         <Typography variant="h5" gutterBottom sx={{
-          color:"#fff"
+          color: "#fff"
         }}>
           我喜欢的歌曲
-          
+
         </Typography>
         <Button
-            variant="contained"
-            color="warning"
-            sx={{
-              color: "#fff",
-            }}
-            onClick={() => addIdsToPlaylist(userLikes)}
-          >
-            播放全部
-          </Button>
+          variant="contained"
+          color="warning"
+          sx={{
+            color: "#fff",
+          }}
+          onClick={() => addIdsToPlaylist(userLikes)}
+        >
+          播放全部
+        </Button>
         <SongDisplay songs={user?.likedSongs}></SongDisplay>
       </Box>
     </>
