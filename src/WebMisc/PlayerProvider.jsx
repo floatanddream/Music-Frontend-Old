@@ -36,6 +36,7 @@ const fetchSongDetails = async (songId, showAlert) => {
 
 // 播放器的 Provider
 export const PlayerProvider = ({ children }) => {
+  
   const {addSongToHistory} = useUser();
   const { showAlert } = useAlert();
   const [playlistDetails, setPlaylistDetails] = useState([]);
@@ -68,7 +69,6 @@ export const PlayerProvider = ({ children }) => {
       setPlaylistDetails([]);
     }
   }, [state.playlist]);
-
 
   // 获取歌曲详情的方法
 const fetchSongDetailsNoUrl = async (ids) => {

@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import axios from "axios";
 import { Settings } from "../../WebMisc/Setting";
 import { useNavigate } from "react-router-dom";
-function RecommendSinger() {
+const RecommendSinger = React.memo(() => {
     const navigate = useNavigate();
   const [artists, setArtists] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +68,7 @@ function RecommendSinger() {
           {artists
             .slice(colIndex * 2, colIndex * 2 + 2) // 每列展示 2 个歌手
             .map((artist) => {
-                console.log(artist)
+                {/* console.log(artist) */}
               const heightRatio = getRandomHeightRatio(); // 每张图片生成不同高度比例
               return (
                 <Box
@@ -77,6 +77,7 @@ function RecommendSinger() {
                     navigate(`/artist?id=${artist.artistId}`);
                   }}
                   sx={{
+                    cursor:"pointer",
                     position: "relative",
                     width: "100%", // 图片宽度适配列
                     paddingTop: `${heightRatio * 100}%`, // 使用 paddingTop 模拟高度
@@ -141,6 +142,6 @@ function RecommendSinger() {
       </Box>
     </>
   );
-}
+});
 
 export default RecommendSinger;

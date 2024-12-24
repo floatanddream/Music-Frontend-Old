@@ -36,7 +36,6 @@ const PlayerPage = () => {
 
 function App() {
   const [isOpenUserInfoModal, setIsOpenUserInfoModal] = useState(true);
-
   return (
     <>
       <AlertProvider>
