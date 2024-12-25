@@ -102,7 +102,8 @@ const AlbumGrid = ({ albums }) => {
                                                             backgroundColor: "rgba(26, 26, 26, 0.3)",
                                                             zIndex: 2, // 确保按钮位于顶层
                                                         }}
-                                                        onClick={() => handleOpenDescription(album.description)}
+                                                        onClick={(e) => {e.stopPropagation(); // 阻止事件冒泡;
+                                                                        handleOpenDescription(album.description)}}
                                                     >
                                                         详细
                                                     </Button>
