@@ -36,6 +36,8 @@ const ArtistPage = () => {
     const [activeTab, setActiveTab] = useState("songs"); // 用于管理当前展示内容
     const { addIdsToPlaylist } = usePlayer();
     const { showAlert } = useAlert();
+    const [error, setError] = useState(null);
+    
 
     // 请求数据
     useEffect(() => {
@@ -50,14 +52,19 @@ const ArtistPage = () => {
                     setArtist(data.data.artist);
                     setSongs(data.data.songs);
                     setAlbums(data.data.albums);
+
                 } else {
                     showAlert(
                         "error",
                         "获取数据失败: " + data.errorMsg + data.errorReason
                     );
+                    setError(response.data.errorMsg || "未知错误");
+
                 }
             } catch (error) {
                 showAlert("error", "获取数据失败: " + error.message);
+                setError("无法连接到服务器，请稍后重试。");
+
             } finally {
                 setLoading(false); // 加载完成
             }
@@ -86,6 +93,19 @@ const ArtistPage = () => {
             </Box>
         );
     }
+
+    if (error) {
+        return (
+          <Box sx={{ textAlign: "center", padding: 4 }}>
+            <Typography variant="h6" sx={{ color: "#fff", fontWeight: "bold" }}>
+              歌手页面加载失败
+            </Typography>
+            <Typography variant="body2" sx={{ color: "#bbb", marginTop: 1 }}>
+              {error}
+            </Typography>
+          </Box>
+        );
+      }
 
     return (
         <>

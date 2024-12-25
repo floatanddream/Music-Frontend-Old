@@ -172,28 +172,47 @@ function PlaylistPage() {
               </IconButton>
             ) : isLiked ? (
 
-              <Button 
-              sx={{marginLeft:3}}
-              color="success"
-              variant="contained"
-                onClick={handleUnlike} 
+              <Button
+                sx={{ marginLeft: 3 }}
+                color="success"
+                variant="contained"
+                onClick={handleUnlike}
                 startIcon={<Favorite sx={{ color: "#f00" }} />}>
                 已收藏
               </Button>
             ) : (
-              <Button 
-              sx={{marginLeft:3}}
-              color="error"
-              variant="contained"
-                onClick={handleLike} 
+              <Button
+                sx={{ marginLeft: 3 }}
+                color="error"
+                variant="contained"
+                onClick={handleLike}
                 startIcon={<FavoriteBorder sx={{ color: "#ccc" }} />}>
                 收藏歌单
               </Button>
             )}
           </Typography>
-          <Typography variant="subtitle1" sx={{ color: "#ccc" }}>
+          <Typography
+            onClick={() => navigate(`/userprofile?id=${playlist.basicUserInfoResponse.userId}`)}
+            sx={{
+              cursor:"pointer",
+              fontSize: "0.8rem",
+              color: "#ccc",
+              display: "flex", // 保证头像和文字在同一行
+              alignItems: "center", // 垂直居中对齐
+              gap: "0.5rem" // 控制头像和文字的间距
+            }}
+          >
+            <Avatar
+              src={`http://${Settings.Server_Host}:9000/userpicture/User-Pic-x1024/${playlist.basicUserInfoResponse.userPicFileName}`}
+              sx={{
+                width: "1.3em", // 设置为和文字大小一致
+                height: "1.3em",
+                border: "1px solid #ccc", // 添加边框
+              }}
+            />
             {playlist.basicUserInfoResponse.userName}
           </Typography>
+
           <Typography variant="caption" sx={{ color: "#bbb" }}>
             创建时间: {new Date(playlist.createdAt).toLocaleDateString()}
           </Typography>

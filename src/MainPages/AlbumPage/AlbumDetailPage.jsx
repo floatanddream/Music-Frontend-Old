@@ -32,6 +32,8 @@ const AlbumDetailPage = () => {
     const [activeTab, setActiveTab] = useState("songs"); // 用于管理当前展示内容
     const { addIdsToPlaylist } = usePlayer();
     const { showAlert } = useAlert();
+    const [error, setError] = useState(null);
+    
 
     // 切换按钮
     const handleTabChange = (tab) => {
@@ -51,10 +53,12 @@ const AlbumDetailPage = () => {
                     setArtists(data.data.artists);
                 } else {
                     showAlert("error", "获取数据失败：" + data.errorMsg + data.errorReason);
+                    setError(response.data.errorMsg || "未知错误");
                 }
             })
             .catch((error) => {
                 showAlert("error", "获取数据失败：" + error.message);
+                setError("无法连接到服务器，请稍后重试。");
             })
             .finally(() => {
                 setLoading(false); // 加载完成
@@ -76,6 +80,19 @@ const AlbumDetailPage = () => {
             </Box>
         );
     }
+
+    if (error) {
+            return (
+              <Box sx={{ textAlign: "center", padding: 4 }}>
+                <Typography variant="h6" sx={{ color: "#fff", fontWeight: "bold" }}>
+                  专辑页面加载失败
+                </Typography>
+                <Typography variant="body2" sx={{ color: "#bbb", marginTop: 1 }}>
+                  {error}
+                </Typography>
+              </Box>
+            );
+          }
 
     return (
         <>
