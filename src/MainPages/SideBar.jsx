@@ -38,6 +38,25 @@ export default function SideBar() {
                     },
                 }}
             >
+            <Box
+                    sx={{
+                        position: "sticky", // 保证内容固定在顶部
+                        top: 0,
+                        zIndex: 2,
+                        padding: "20px",
+                        textAlign: "center",
+                        backgroundColor: "#17171a", // 避免滚动时背景重叠
+                    }}
+                >
+                    <Avatar
+                        sx={{ width: 60, height: 60, margin: "0 auto", bgcolor: "#444" }}
+                        src={'https://p1.music.126.net/lE3-1vHK8_nSjimh9WEQKw==/109951168848074408.jpg' || ""}
+
+                    />
+                    <Typography variant="h6" color="white" sx={{ mt: 1 }}>
+                        ToxicGB音乐
+                    </Typography>
+                </Box>
                 <Box sx={{ padding: "20px", textAlign: "center" }}>
                     <Typography variant="h6" color="white">
                         无法加载用户信息

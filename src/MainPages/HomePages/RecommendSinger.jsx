@@ -52,6 +52,7 @@ const RecommendSinger = React.memo(() => {
           transition:"0.5s",
         }}
       >
+      
         {/* 根据推荐歌手数据生成图片和名字 */}
         {Array.from({ length: 9 }, (_, colIndex) => (
         <Box

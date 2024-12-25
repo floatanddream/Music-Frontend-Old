@@ -184,10 +184,18 @@ function HomePage() {
         </Box>
       </Box>
 
-      {/* 歌曲推荐 */}
+      {/* //异性布局 歌手推荐 */}
+      <Box sx={{ mb: 4,color:"#fff" }}>
+      <Typography variant="h5" gutterBottom>
+          歌手推荐
+        </Typography>
+      <RecommemdSinger></RecommemdSinger>
+      </Box>
 
       {/* 推荐歌曲列表 */}
-      <Box sx={{ mb: 4, color: "#fff" }}>
+      {user ? (
+        <>
+        <Box sx={{ mb: 4, color: "#fff" }}>
         {/* 标题 */}
         <Typography variant="h5" gutterBottom>
           猜你喜欢
@@ -234,9 +242,11 @@ function HomePage() {
           </motion.div>
         </AnimatePresence>
       </Box>
-
-      {/* //异性布局 */}
-      <RecommemdSinger></RecommemdSinger>
+        </>
+      ) :null}
+      
+      
+      
 
 
       {/* 推荐歌单 */}
@@ -266,7 +276,9 @@ function HomePage() {
       </Box>
 
       {/* 喜欢的模块 */}
-      <Box sx={{
+      {user ? (
+        <>
+        <Box sx={{
         overflow: "visible"
       }}>
         <Typography variant="h5" gutterBottom sx={{
@@ -287,6 +299,8 @@ function HomePage() {
         </Button>
         <SongDisplay songs={user?.likedSongs}></SongDisplay>
       </Box>
+        </>
+      ) : null}
     </>
   );
 }
