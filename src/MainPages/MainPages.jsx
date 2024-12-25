@@ -1,8 +1,8 @@
 import { useUser } from "../WebMisc/UserProvider";
 import NavBar from "./NavBar";
 import "./MainPages.css";
-import { Outlet, Link } from "react-router-dom"; // 引入 Outlet
-import { useState,useEffect } from "react";
+import { Outlet, Link,useLocation } from "react-router-dom"; // 引入 Outlet
+import { useState,useEffect, useRef } from "react";
 import PlayerBar from "./PlayerBar";
 import SideBar from "./SideBar";
 import PlayerPage from "./PlayerPage/PlayerPage";
@@ -14,6 +14,9 @@ function MainPages() {
   const {isPlayerPageOpen} = usePlayerPage();
 
   const [viewportHeight, setViewportHeight] = useState(window.innerHeight);
+
+  const ContentPage =useRef(null);
+  const { pathname, search } = useLocation(); // 获取路径名和查询参数
 
   useEffect(() => {
     const updateViewportHeight = () => {
@@ -28,6 +31,18 @@ function MainPages() {
       window.removeEventListener("resize", updateViewportHeight);
     };
   }, []);
+
+  
+
+  useEffect(() => {
+    if (ContentPage.current) {
+      ContentPage.current.scrollTo({
+        top: 0,
+        behavior: "smooth", // 平滑滚动
+      }); 
+      console.log(pathname)
+    }
+  }, [pathname,search]);
 
 
   return (
@@ -60,7 +75,7 @@ function MainPages() {
           <SideBar />
 
           {/* 主体内容 */}
-          <section id="Content">
+          <section id="Content" ref={ContentPage} className="PageContent" >
             <Outlet /> {/* 动态加载内容 */}
             <br />
             <br />

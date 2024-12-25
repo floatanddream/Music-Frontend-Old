@@ -62,18 +62,7 @@
   height: calc(var(--vh, 1vh) * 85) ;
 }
 
-#Content::-webkit-scrollbar {
-  width: 8px;
-}
 
-#Content::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
-}
-
-#Content::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.4);
-}
 
 /* 基础样式，适用于所有 <Link> */
 a {
@@ -97,4 +86,57 @@ a:hover {
 /* 焦点时样式（键盘导航时） */
 a:focus {
   outline: none; /* 禁用焦点轮廓 */
+}
+
+/* 为滚动条容器添加类 */
+.PageContent {
+  scrollbar-width: none; /* 隐藏默认滚动条 (Firefox) */
+  overflow-y: auto;
+  position: relative; /* 确保伪元素定位正确 */
+}
+
+/* 兼容 WebKit 滚动条 */
+.PageContent::-webkit-scrollbar {
+  width: 8px; /* 滚动条宽度 */
+  height: 8px; /* 滚动条高度 */
+  background-color: transparent; /* 滚动条背景透明 */
+}
+
+.PageContent::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.5); /* 滚动条为半透明黑色 */
+  border-radius: 100px !important; /* 圆角效果 */
+  transition: background-color 0.3s ease; /* 平滑的颜色变化 */
+}
+
+.PageContent::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.8); /* 悬停时更深的颜色 */
+}
+
+.PageContent::-webkit-scrollbar-track {
+  background-color: transparent; /* 滚动条轨道透明 */
+}
+
+/* 在鼠标悬停或滚动时才显示滚动条 */
+.PageContent:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.6); /* 鼠标悬停滚动条轨道颜色加深 */
+}
+
+/* Firefox 滚动条样式 */
+.PageContent {
+  scrollbar-width: thin; /* 使用细滚动条 */
+  scrollbar-color: rgba(0, 0, 0, 0.5) transparent; /* 轨道透明，滚动条半透明 */
+}
+
+/* 为了模拟滚动条显示/隐藏动画，可以监听滚动事件 */
+.PageContent {
+  --scrollbar-opacity: 0; /* 自定义透明度变量 */
+}
+
+.PageContent:hover,
+.PageContent:active {
+  --scrollbar-opacity: 1; /* 鼠标悬停或滚动时设置为完全不透明 */
+}
+
+.PageContent::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, var(--scrollbar-opacity));
 }
