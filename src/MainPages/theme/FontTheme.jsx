@@ -1,6 +1,9 @@
 import { createTheme } from "@mui/material/styles";
 
 const FontTheme = createTheme({
+  palette: {
+    // mode: 'dark',
+  },
     typography: {
       fontFamily: [
         "PingFang SC",
