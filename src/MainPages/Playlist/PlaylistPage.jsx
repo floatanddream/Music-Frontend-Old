@@ -192,7 +192,7 @@ function PlaylistPage() {
             )}
           </Typography>
           <Typography variant="subtitle1" sx={{ color: "#ccc" }}>
-            {playlist.userId}
+            {playlist.basicUserInfoResponse.userName}
           </Typography>
           <Typography variant="caption" sx={{ color: "#bbb" }}>
             创建时间: {new Date(playlist.createdAt).toLocaleDateString()}
