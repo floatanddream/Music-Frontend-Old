@@ -255,6 +255,7 @@ function SongCommentsPage() {
                                         primary={
                                             <Box>
                                                 <Typography
+                                                onClick={() => navigate(`/userprofile?id=${reply.userId}`)}
                                                     sx={{
                                                         color: "#1E90FF",
                                                         fontWeight: "bold",
