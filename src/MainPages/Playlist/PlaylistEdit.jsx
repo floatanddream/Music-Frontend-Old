@@ -28,6 +28,7 @@ const PlaylistEdit = () => {
     const navigate = useNavigate();
     const { updateUser } = useUser();
     const { openDialog, closeDialog } = useDialog();
+    const [uploadCoverLoading, setUploadCoverLoading] = useState(false);
     useEffect(() => {
         if (!playlistId) {
             showAlert("error", "缺少歌单 ID！");
@@ -75,7 +76,7 @@ const PlaylistEdit = () => {
             showAlert("error", "请先选择一张图片！");
             return;
         }
-
+        setUploadCoverLoading(true);
         const formData = new FormData();
         formData.append("playlistId", playlistId);
         formData.append("playlistPic", coverFile);
@@ -93,9 +94,11 @@ const PlaylistEdit = () => {
             );
             showAlert("success", "封面上传成功！");
             updateUser();
+            setUploadCoverLoading(false);
         } catch (err) {
-            console.error("Error uploading cover:", err);
+            console.error("上传失败！", err);
             showAlert("error", "封面上传失败！");
+            setUploadCoverLoading(false);
         }
     };
 
@@ -204,8 +207,8 @@ const PlaylistEdit = () => {
             )}
 
             <Button variant="contained" component="label" sx={{ marginBottom: 2 }}>
-                上传封面
-                <input type="file" hidden accept="image/*" onChange={handleCoverChange} />
+                选择封面
+                <input type="file" hidden  accept="image/*" onChange={handleCoverChange} />
             </Button>
             <Button
                 variant="outlined"
@@ -213,7 +216,7 @@ const PlaylistEdit = () => {
                 onClick={handleUploadCover}
                 disabled={!coverFile}
             >
-                确认上传
+                {uploadCoverLoading ? <CircularProgress size={20} color="inherit" /> : "确认上传"}
             </Button>
 
             <TextField
