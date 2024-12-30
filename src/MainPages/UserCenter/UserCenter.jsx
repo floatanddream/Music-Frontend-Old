@@ -12,6 +12,30 @@ const UserCenter = ({ user, isOpen, onClose }) => {
     const { showAlert } = useAlert();
     const { logout, isLoggedIn } = useUser();
     const { addToPlaylist } = usePlayer();
+    // 在声明函数组件时添加一个useState钩子来追踪全屏状态
+    const [isFullscreen, setIsFullscreen] = React.useState(false);
+
+    // 全屏切换函数
+    const toggleFullscreen = () => {
+        if (!isFullscreen) {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) { /* Safari */
+                document.documentElement.webkitRequestFullscreen();
+            } else if (document.documentElement.msRequestFullscreen) { /* IE11 */
+                document.documentElement.msRequestFullscreen();
+            }
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) { /* Safari */
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) { /* IE11 */
+                document.msExitFullscreen();
+            }
+        }
+        setIsFullscreen(!isFullscreen);
+    };
     if (!isOpen) return null;
 
     return (
@@ -111,9 +135,14 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                     <Button onClick={onClose} variant="contained" color="primary" sx={{ mt: 2 }}>
                         关闭
                     </Button>
-                    <Button onClick={()=> {onClose() ; navigate(`userprofile?id=${user.userInfo.userId}`)}} variant="contained" color="primary" sx={{ mt: 2 }}>
+                    {/* 全屏 */}
+                    <Button onClick={toggleFullscreen } variant="contained" color="primary" sx={{ mt: 2 }}>
+                        全屏
+                    </Button>
+                    <Button onClick={() => { onClose(); navigate(`userprofile?id=${user.userInfo.userId}`) }} variant="contained" color="primary" sx={{ mt: 2 }}>
                         跳转至用户中心
                     </Button>
+                    
                     {isLoggedIn && (
                         <Button
                             onClick={() => {
@@ -182,10 +211,10 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                                         <IconButton
                                             sx={{
                                                 position: "relative", // 确保子元素定位基于此
-                                                
+
                                                 "&:hover .playBtn": {
                                                     opacity: 0.5, // 鼠标悬浮时显示播放按钮
-                                                    
+
                                                 },
                                             }}
                                         >
@@ -212,7 +241,7 @@ const UserCenter = ({ user, isOpen, onClose }) => {
                                                 className="playBtn"
                                                 sx={{
 
-                                                    height:"calc(100% - 20px)",
+                                                    height: "calc(100% - 20px)",
                                                     zIndex: 11,
                                                     position: "absolute",
                                                     top: "50%",
